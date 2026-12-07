@@ -101,6 +101,6 @@ Release-script options: `-NoRestore` uses already-restored packages. `-SkipTests
 
 ## License and sharing
 
-Free personal and commercial use and free sharing of complete, unmodified packages are permitted under [LICENSE.txt](LICENSE.txt). Both editions include this license, getting-started instructions, the user guide and the Microsoft runtime notices in `Licenses/`. These application terms were written at the owner request; they are not represented as independently reviewed legal advice. Portable usage requires extraction first and saves recovery data in the current user LocalAppData folder.
+The application source on `main` is available under the [MIT License](LICENSE.txt). Builds from `main` include this license and the Microsoft runtime notices in `Licenses/`. The published v1.0.1 packages include the freeware terms they shipped with.
 
 For this restricted development environment only, `scripts/build-local-candidate.ps1` prepares a local package cache/profile and restores offline. The normal release command remains `scripts/build-release.ps1`; neither script can lift registry or Windows Installer restrictions.

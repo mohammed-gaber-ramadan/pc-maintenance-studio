@@ -10,6 +10,6 @@ CLEANUP: Scan, review the selected categories, choose the removal method and con
 
 SIGNING: This distribution is unsigned unless the accompanying SIGNING-STATUS.txt says otherwise. Windows may warn or block unsigned downloads. Verify the source and SHA256SUMS.txt. Do not disable Windows security or install a self-signed root certificate to run this program. Managed PCs may require administrator approval.
 
-LICENSE: Free to use personally and commercially and share unmodified at no charge under LICENSE.txt. Microsoft runtime notices are in Licenses. See USER-GUIDE.txt for operation and recovery.
+LICENSE: The application is available under the MIT License in LICENSE.txt. Microsoft runtime notices are in Licenses. See USER-GUIDE.txt for operation and recovery.
 
 VERIFICATION: Consult VERIFICATION-STATUS.txt and docs/RELEASE_CHECKLIST.md in the source project for exact checks. Packaging alone does not prove all release gates passed.

@@ -45,7 +45,7 @@ $exeVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $publish 
 if ($exeVersion -ne "$version.0") { throw "Wrong executable version: $exeVersion" }
 $rtf = Get-Content -LiteralPath (Join-Path $root 'installer\License.rtf') -Raw
 $embedded = ($xml.SelectNodes("//*[local-name()='Control'][@Type='ScrollableText']") | ForEach-Object { $_.GetAttribute("Text") }) -join "\n"
-if ($embedded.Trim() -ne $rtf.Trim() -or $embedded -notlike '*Freeware License*' -or $embedded -like '*PLACEHOLDER LICENSE*') { throw 'MSI does not embed the release license.' }
+if ($embedded.Trim() -ne $rtf.Trim() -or $embedded -notlike '*MIT License*' -or $embedded -like '*PLACEHOLDER LICENSE*') { throw 'MSI does not embed the release license.' }
 Add-Type -AssemblyName PresentationFramework
 $document = New-Object Windows.Documents.FlowDocument
 $range = New-Object Windows.Documents.TextRange($document.ContentStart, $document.ContentEnd)
