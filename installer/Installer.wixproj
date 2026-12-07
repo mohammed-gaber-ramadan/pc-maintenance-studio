@@ -1,0 +1,18 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.1</ProductVersion>
+    <OutputName>PCMaintenanceStudio-$(ProductVersion)-x64</OutputName>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Folder produced by: dotnet publish -c Release -r win-x64 (see scripts\build-release.ps1). -->
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\dist\PCMaintenanceStudio-$(ProductVersion)-win-x64\</PublishDir>
+    <PcmsPublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</PcmsPublishDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);PublishDir=$(PcmsPublishDir);AssetsDir=$(MSBuildThisFileDirectory)..\Assets\</DefineConstants>
+    <OutputPath>$(MSBuildThisFileDirectory)..\dist\installer\</OutputPath>
+    <!-- ICE91: per-user only by design. -->
+    <SuppressIces>ICE61;ICE91</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

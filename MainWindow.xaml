@@ -1,0 +1,105 @@
+<Window x:Class="PcMaintenanceStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PC Maintenance Studio"
+        Width="1220" Height="800" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="Assets/AppIcon.ico"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+    <Grid x:Name="Root" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Side navigation -->
+        <Border Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,24,16,26">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource BrandGradient}">
+                        <Grid>
+                            <TextBlock Text="&#xE9F5;" Style="{StaticResource Glyph}" Foreground="White" FontSize="20"
+                                       HorizontalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="PC Maintenance" FontWeight="SemiBold" FontSize="15"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="Studio" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="20,12,20,20">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="PrivilegeGlyph" Style="{StaticResource Glyph}" FontSize="13" Text="&#xE77B;"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="PrivilegeText" Margin="8,0,0,0" Style="{StaticResource Caption}" Text="Standard user" />
+                    </StackPanel>
+                    <TextBlock x:Name="VersionText" Margin="0,6,0,0" Style="{StaticResource Caption}" />
+                </StackPanel>
+
+                <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource NavItem}"
+                         AutomationProperties.Name="Sections"
+                         SelectionChanged="Nav_SelectionChanged">
+                    <ListBoxItem Tag="dashboard" AutomationProperties.Name="Dashboard (Ctrl+1)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE80F;" />
+                            <TextBlock Text="Dashboard" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="cleanup" AutomationProperties.Name="Disk Cleanup (Ctrl+2)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;" />
+                            <TextBlock Text="Disk Cleanup" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="apps" AutomationProperties.Name="Installed Apps (Ctrl+3)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE71D;" />
+                            <TextBlock Text="Installed Apps" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="history" AutomationProperties.Name="History (Ctrl+4)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE81C;" />
+                            <TextBlock Text="History" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="settings" AutomationProperties.Name="Settings (Ctrl+5)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" />
+                            <TextBlock Text="Settings" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="help" AutomationProperties.Name="Help (F1)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE897;" />
+                            <TextBlock Text="Help" Margin="12,0,0,0" FontSize="14" />
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Page area + status bar -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ContentControl x:Name="Host" Margin="32,26,32,12" Focusable="False" IsTabStop="False" />
+            <Border Grid.Row="1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"
+                    Background="{DynamicResource LayerFillColorDefaultBrush}" Padding="32,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}"
+                               Text="Ctrl+1–6 switch sections · F1 Help" />
+                    <TextBlock x:Name="StatusText" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
+                               TextWrapping="NoWrap" Text="Ready."
+                               AutomationProperties.Name="Status" AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,54 @@
+# PC Maintenance Studio 1.0.1 - Release notes
+
+Built 2026-12-07 for Windows 11 x64. Self-contained .NET 10.0.15; no separate .NET installation required.
+
+Downloads: `PCMaintenanceStudio-1.0.1-x64.msi` (per-user installer, no administrator needed) and
+`PCMaintenanceStudio-1.0.1-win-x64-portable.zip` (extract and run). Both are **unsigned**, so Windows
+SmartScreen may warn before the first start. Compare the files with `SHA256SUMS.txt`.
+
+- Replaced the placeholder EULA with a complete freeware license permitting personal/commercial use and free redistribution of unmodified packages. The terms were authored at the owner request; no independent legal review is claimed.
+- Included the application license, runtime licenses/notices, getting-started instructions and user guide in both the MSI and portable ZIP.
+- Rebuilt the latest cleanup guidance into both editions; previous packages did not contain that feature.
+- Centralized the release version in the application project and passed it through to MSI metadata and filenames. Release builds disable compiler-server reuse and explicitly select the Windows API target.
+- Kept certificate signing available without creating an untrusted certificate or changing Windows trust/security settings. This build is UNSIGNED.
+- Release packaging run of 2026-12-07: all 104 automated tests passed (including the registry integration tests) and the installer passed Windows Installer (ICE) validation. See docs/RELEASE_CHECKLIST.md for exact release status.
+- Source published as a git repository with build instructions; see docs/GITHUB_RELEASE.md.
+
+## Feature update (2026-11-29)
+
+- Disk Cleanup: smooth scrolling in the category list (it no longer jumps a whole group at a time); the results panel
+  can be resized with a drag bar or hidden, and its list always keeps room to scroll; **Select all / Select none** buttons;
+  row highlight no longer looks like a selection for cleaning.
+- **Settings**: theme (Windows setting, Light, Dark – applied immediately), language (English, Arabic with a full
+  right-to-left layout), default removal method, scan when Disk Cleanup opens, data/backup folders, About.
+- **Help**: built-in guide with nine topics in English and Arabic; F1 opens it from anywhere.
+
+## Features in 1.0 (first release)
+
+- **Disk Cleanup**: read-only scan with progress and cancel; categories for your temporary files,
+  Windows temporary files, error reports (yours and system), crash dumps, thumbnail cache, DirectX
+  shader cache, Edge/Chrome/Brave/Firefox **cache only**, and emptying the Recycle Bin.
+  Recycle Bin (default) or permanent removal; clear confirmation; exact results.
+- **Safety rules**: paths canonicalised (8.3 names expanded), traversal/device/UNC/stream paths refused,
+  strict containment in each category's allowed folders, junctions and symbolic links never followed,
+  protected Windows and shared folders refused, files in use / changed since scan / read-only / system skipped,
+  every item revalidated immediately before acting.
+- **Installed Apps**: machine-wide 64/32-bit, per-user, and per-user Windows Installer apps with name,
+  publisher, version, size, install date, scope; search and sort.
+- **Guided uninstall**: validated registered uninstaller (Windows Installer commands normalised to
+  `msiexec /x {code}`, script hosts refused), elevation only when the uninstaller needs it, tracking of
+  helper processes, outcomes for success, restart required, cancelled, still installed, failed.
+- **Leftover review**: registered location, uninstaller folder, exact-name folders, keys and shortcuts;
+  shared/ambiguous/protected/linked items kept out of the removable list and explained; nothing preselected;
+  registry keys backed up to `.reg` before removal.
+- **History** with recovery: open Recycle Bin, open backup folder, restore a registry key.
+- System light/dark theme and accent colour, keyboard shortcuts, screen-reader status announcements.
+- Per-user MSI installer (no admin required) and portable single-file build.
+
+## Known limitations
+
+- Microsoft Store (MSIX) apps aren't listed.
+- Uninstallers that hand off to a process outside their own process tree (rare) may finish after the
+  app reports its result; use *Run uninstaller again* / *Refresh* in that case.
+- If a file is too large for the Recycle Bin, Windows asks before deleting it permanently.
+- The elevated helper of a per-user install runs from your user profile folder.

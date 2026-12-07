@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+dist/
+installer/bin/
+installer/obj/
+tests/**/bin/
+tests/**/obj/
+TestResults/
+*.trx
+
+# Local caches, profiles and check output
+.packages/
+.build-profile/
+checks-logs/
+shots/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Signing material must never be committed
+*.pfx
+*.p12
+*.snk

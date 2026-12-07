@@ -1,0 +1,99 @@
+<UserControl x:Class="PcMaintenanceStudio.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+            <TextBlock Text="Dashboard" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="A quick look at this PC. Nothing is changed until you review it and confirm." />
+
+            <UniformGrid Columns="3" Margin="-6,0">
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock x:Name="DriveTitle" Text="System drive" Margin="10,0,0,0" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="DriveFree" Style="{StaticResource BigNumber}" Margin="0,12,0,0" Text="—" />
+                        <TextBlock x:Name="DriveDetail" Style="{StaticResource Caption}" Text="" />
+                        <ProgressBar x:Name="DriveBar" Height="6" Margin="0,12,0,0" Maximum="100"
+                                     AutomationProperties.Name="System drive space used" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE71D;" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="Installed apps" Margin="10,0,0,0" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="AppsCount" Style="{StaticResource BigNumber}" Margin="0,12,0,0" Text="…" />
+                        <TextBlock x:Name="AppsDetail" Style="{StaticResource Caption}" Text="Reading the app list…" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="Recycle Bin" Margin="10,0,0,0" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="BinSize" Style="{StaticResource BigNumber}" Margin="0,12,0,0" Text="—" />
+                        <TextBlock x:Name="BinDetail" Style="{StaticResource Caption}" Text="" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Free up space" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Text="Scan temporary files, error reports and caches. You see every category, its location and size before anything is removed." />
+                        <TextBlock x:Name="LastCleanup" Style="{StaticResource Caption}" Margin="0,10,0,0" FontStyle="Italic" />
+                        <Button x:Name="ScanButton" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                Padding="16,7" Style="{DynamicResource AccentButtonStyle}" Click="ScanButton_Click"><AccessText Text="_Scan for junk files" /></Button>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Remove apps cleanly" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}"
+                                   Text="Run an app's own uninstaller, then review files and registry entries it left behind. Registry entries are backed up before removal." />
+                        <Button Content="_Review installed apps" HorizontalAlignment="Left" Margin="0,14,0,0" Padding="16,7"
+                                Click="AppsButton_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Text="Recent activity" Style="{StaticResource SectionTitle}" Margin="0,22,0,8" />
+            <Border Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <TextBlock x:Name="NoActivity" Style="{StaticResource Caption}" Margin="18,16"
+                               Text="Nothing yet. Cleanups and uninstalls you run appear here and in History." />
+                    <ItemsControl x:Name="Recent" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="18,10">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Style="{StaticResource Caption}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

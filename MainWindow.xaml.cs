@@ -1,0 +1,188 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using PcMaintenanceStudio.Core;
+using PcMaintenanceStudio.Ui;
+using PcMaintenanceStudio.Views;
+
+namespace PcMaintenanceStudio;
+
+public partial class MainWindow : Window
+{
+    public static MainWindow? Shell { get; private set; }
+
+    private readonly DashboardView _dashboard = new();
+    private readonly CleanupView _cleanup = new();
+    private readonly AppsView _apps = new();
+    private readonly HistoryView _history = new();
+    private readonly SettingsView _settings = new();
+    private readonly HelpView _help = new();
+    private readonly string? _screenshotPath;
+    private int _frames;
+    private DateTime _shotStarted;
+
+    public MainWindow(string? screenshotPath)
+    {
+        Shell = this;
+        _screenshotPath = screenshotPath;
+        InitializeComponent();
+        FlowDirection = Loc.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(Loc.IsArabic ? "ar-EG" : "en-US");
+        // Keep 0-9 digits: versions, sizes, dates and paths stay readable and match Windows.
+        NumberSubstitution.SetSubstitution(this, NumberSubstitutionMethod.European);
+        Application.Current.Resources["DataTextAlignment"] = Loc.IsArabic ? TextAlignment.Right : TextAlignment.Left;
+        UiText.Translate(this);
+
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        VersionText.Text = Loc.F("Version {0}", version?.ToString(3));
+        if (AppPaths.IsAdministrator())
+        {
+            PrivilegeText.Text = Loc.T("Running as administrator");
+            PrivilegeGlyph.Text = "";
+        }
+        else
+        {
+            PrivilegeText.Text = Loc.T("Standard user · asks when needed");
+        }
+
+        if (_screenshotPath != null)
+        {
+            // Check mode: open without taking focus and behind other windows; keep drawing.
+            ShowActivated = false;
+            SourceInitialized += (_, _) =>
+            {
+                var hwnd = new WindowInteropHelper(this).Handle;
+                SetWindowPos(hwnd, new IntPtr(1) /* HWND_BOTTOM */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /* NOSIZE|NOMOVE|NOACTIVATE */);
+            };
+            Loaded += (_, _) =>
+            {
+                _shotStarted = DateTime.UtcNow;
+                CompositionTarget.Rendering += OnRenderingForShot;
+            };
+        }
+
+        PreviewKeyDown += OnPreviewKeyDown;
+        Nav.SelectedIndex = 0;
+    }
+
+    public void Navigate(string page)
+    {
+        foreach (ListBoxItem item in Nav.Items)
+            if ((string)item.Tag == page) { Nav.SelectedItem = item; break; }
+    }
+
+    public void NavigateAndScan()
+    {
+        Navigate("cleanup");
+        _cleanup.StartScanFromDashboard();
+    }
+
+    public void SetStatus(string text)
+    {
+        StatusText.Text = text;
+        var peer = UIElementAutomationPeer.FromElement(StatusText) ?? UIElementAutomationPeer.CreatePeerForElement(StatusText);
+        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    public void HistoryChanged()
+    {
+        _history.Reload();
+        _dashboard.Refresh();
+    }
+
+    private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Nav.SelectedItem is not ListBoxItem item) return;
+        UserControl view = (string)item.Tag switch
+        {
+            "cleanup" => _cleanup,
+            "apps" => _apps,
+            "history" => _history,
+            "settings" => _settings,
+            "help" => _help,
+            _ => _dashboard,
+        };
+        Host.Content = view;
+        if (view == _apps) _apps.EnsureLoaded();
+        if (view == _history) _history.Reload();
+        if (view == _dashboard) _dashboard.Refresh();
+        if (view == _cleanup) _cleanup.Opened();
+        if (view == _settings) _settings.Load();
+    }
+
+    /// <summary>True while a scan, cleanup, uninstall or leftover removal is running.</summary>
+    public bool IsBusy => _cleanup.IsBusy || _apps.IsBusy;
+
+    /// <summary>Settings that apply without reopening the window.</summary>
+    public void SettingsChanged() => _cleanup.ApplySettings();
+
+    public void OpenHelp(string? topic = null)
+    {
+        Navigate("help");
+        if (topic != null) _help.Show(topic);
+    }
+
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F1 && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            Navigate("help");
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        int index = e.Key switch
+        {
+            Key.D1 or Key.NumPad1 => 0, Key.D2 or Key.NumPad2 => 1, Key.D3 or Key.NumPad3 => 2,
+            Key.D4 or Key.NumPad4 => 3, Key.D5 or Key.NumPad5 => 4, Key.D6 or Key.NumPad6 => 5, _ => -1,
+        };
+        if (index < 0) return;
+        Nav.SelectedIndex = index;
+        (Nav.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem)?.Focus();
+        e.Handled = true;
+    }
+
+    private void OnRenderingForShot(object? sender, EventArgs e)
+    {
+        _frames++;
+        bool pageReady = Host.Content == _dashboard ? _dashboard.IsReady
+            : Host.Content == _cleanup ? !_cleanup.IsBusy
+            : Host.Content == _apps ? _apps.IsReady
+            : true;
+        bool ready = pageReady || DateTime.UtcNow - _shotStarted > TimeSpan.FromSeconds(60);
+        if (_frames < 120 || !ready) return;
+        CompositionTarget.Rendering -= OnRenderingForShot;
+        try
+        {
+            var dpi = VisualTreeHelper.GetDpi(Root);
+            int w = (int)Math.Ceiling(Root.ActualWidth * dpi.DpiScaleX);
+            int h = (int)Math.Ceiling(Root.ActualHeight * dpi.DpiScaleY);
+            var bmp = new RenderTargetBitmap(w, h, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+            bmp.Render(Root);
+            var enc = new PngBitmapEncoder();
+            // A right-to-left window is mirrored by Windows itself; mirror the picture the same way.
+            BitmapSource picture = FlowDirection == FlowDirection.RightToLeft
+                ? new TransformedBitmap(bmp, new ScaleTransform(-1, 1))
+                : bmp;
+            enc.Frames.Add(BitmapFrame.Create(picture));
+            var dir = Path.GetDirectoryName(_screenshotPath!);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            using var fs = File.Create(_screenshotPath!);
+            enc.Save(fs);
+        }
+        finally
+        {
+            Application.Current.Shutdown(0);
+        }
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+}

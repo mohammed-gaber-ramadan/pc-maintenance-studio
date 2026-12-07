@@ -1,0 +1,123 @@
+<UserControl x:Class="PcMaintenanceStudio.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Stretch">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Changes are saved automatically and apply right away." />
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Text="Choose light, dark, or follow the Windows setting." Margin="0,0,0,10" />
+                        <StackPanel x:Name="ThemeOptions" AutomationProperties.Name="Theme">
+                            <RadioButton HorizontalAlignment="Left" x:Name="ThemeSystem" GroupName="theme" Content="Use Windows setting" Margin="0,0,0,6" Checked="Theme_Checked" Tag="System" />
+                            <RadioButton HorizontalAlignment="Left" x:Name="ThemeLight" GroupName="theme" Content="Light" Margin="0,0,0,6" Checked="Theme_Checked" Tag="Light" />
+                            <RadioButton HorizontalAlignment="Left" x:Name="ThemeDark" GroupName="theme" Content="Dark" Checked="Theme_Checked" Tag="Dark" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Language -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xF2B7;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Language" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                                   Text="The window reopens in the chosen language. Arabic uses a right-to-left layout; file paths stay left-to-right." />
+                        <StackPanel AutomationProperties.Name="Language">
+                            <RadioButton HorizontalAlignment="Left" x:Name="LangEnglish" GroupName="lang" Content="English" Margin="0,0,0,6" Checked="Language_Checked" Tag="en" />
+                            <RadioButton HorizontalAlignment="Left" x:Name="LangArabic" GroupName="lang" Checked="Language_Checked" Tag="ar">
+                                <TextBlock Text="العربية (Arabic)" FlowDirection="RightToLeft" />
+                            </RadioButton>
+                        </StackPanel>
+                        <TextBlock x:Name="LanguageBusy" Style="{StaticResource Caption}" Margin="0,8,0,0" Visibility="Collapsed"
+                                   Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                   Text="Finish the task that is running before changing the language." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Disk Cleanup -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Disk Cleanup" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                                   Text="How files are removed unless you change it on the Disk Cleanup page. You always confirm before anything is removed." />
+                        <RadioButton HorizontalAlignment="Left" x:Name="MethodRecycle" GroupName="SettingsDefaultRemovalMethod" Content="Move to Recycle Bin (recoverable)" Margin="0,0,0,6"
+                                     Checked="Method_Checked" Tag="RecycleBin" />
+                        <RadioButton HorizontalAlignment="Left" x:Name="MethodPermanent" GroupName="SettingsDefaultRemovalMethod" Content="Delete permanently (frees space immediately)"
+                                     Checked="Method_Checked" Tag="Permanent" />
+                        <CheckBox HorizontalAlignment="Left" x:Name="ScanOnOpen" Content="Scan automatically when Disk Cleanup opens" Margin="0,14,0,0"
+                                  Checked="ScanOnOpen_Changed" Unchecked="ScanOnOpen_Changed" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Data -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Data and backups" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,6"
+                                   Text="History, settings and registry backups are stored only on this PC, in this folder:" />
+                        <TextBlock x:Name="DataFolderText" Style="{StaticResource PathCaption}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                        <WrapPanel>
+                            <Button Content="Open _data folder" Padding="14,6" Margin="0,0,8,6" Click="OpenData_Click" />
+                            <Button x:Name="OpenBackupsButton" Content="Open registry _backups" Padding="14,6" Margin="0,0,8,6" Click="OpenBackups_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- About -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="36" Height="36" CornerRadius="9" Background="{StaticResource BrandGradient}" VerticalAlignment="Top" Margin="0,0,16,0">
+                        <TextBlock Text="&#xE9F5;" Style="{StaticResource Glyph}" Foreground="White" FontSize="18" HorizontalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="About PC Maintenance Studio" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock x:Name="AboutVersion" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="AboutRuntime" Style="{StaticResource Caption}" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,10"
+                                   Text="Disk cleanup and guided app removal. Runs as a standard user and asks Windows for permission only when a task needs it." />
+                        <Button Content="Open the _help guide" Padding="14,6" HorizontalAlignment="Left" Click="OpenHelp_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

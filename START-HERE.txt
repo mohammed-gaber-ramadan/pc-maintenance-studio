@@ -1,0 +1,15 @@
+PC Maintenance Studio 1.0.1 - Windows 11 x64
+
+INSTALLER: Run PCMaintenanceStudio-1.0.1-x64.msi. It installs for the current Windows user and adds a Start menu shortcut. Remove it through Windows Settings > Apps > Installed apps.
+
+PORTABLE: Extract the entire ZIP into a writable folder, then run PCMaintenanceStudio.exe. No .NET installation is needed. Do not run the program inside the ZIP. Keep the license, user guide and Licenses folder with the executable when sharing it.
+
+DATA AND RECOVERY: Both editions save settings, history and registry backups in %LOCALAPPDATA%\PC Maintenance Studio. Portable means no installation is needed; history does not travel with the executable. Uninstalling or deleting the program retains recovery data. Keep backups until you no longer need them.
+
+CLEANUP: Scan, review the selected categories, choose the removal method and confirm. Browser caches and Recycle Bin are opt-in. Skipped items have a How to remove action. Never force-delete locked or protected files. Guided uninstall runs the selected app official uninstaller; review leftovers separately. Restore registry backups from History.
+
+SIGNING: This distribution is unsigned unless the accompanying SIGNING-STATUS.txt says otherwise. Windows may warn or block unsigned downloads. Verify the source and SHA256SUMS.txt. Do not disable Windows security or install a self-signed root certificate to run this program. Managed PCs may require administrator approval.
+
+LICENSE: Free to use personally and commercially and share unmodified at no charge under LICENSE.txt. Microsoft runtime notices are in Licenses. See USER-GUIDE.txt for operation and recovery.
+
+VERIFICATION: Consult VERIFICATION-STATUS.txt and docs/RELEASE_CHECKLIST.md in the source project for exact checks. Packaging alone does not prove all release gates passed.
