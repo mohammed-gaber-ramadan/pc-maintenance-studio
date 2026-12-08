@@ -14,6 +14,16 @@ public static partial class Loc
     private static readonly ConcurrentDictionary<string, string> Cache = new();
     private static readonly Lazy<List<(Regex Pattern, string Arabic)>> Templates = new(BuildTemplates);
 
+    /// <summary>All Arabic tables combined (the original table plus one per later release), built on first use.</summary>
+    private static readonly Lazy<Dictionary<string, string>> ArabicAll = new(() =>
+    {
+        var all = new Dictionary<string, string>(ArabicCore, StringComparer.Ordinal);
+        foreach (var (en, ar) in ArabicRoadmap) all[en] = ar;
+        return all;
+    });
+
+    private static Dictionary<string, string> Arabic => ArabicAll.Value;
+
     public static string Language { get; private set; } = "en";
     public static bool IsArabic => Language == "ar";
 

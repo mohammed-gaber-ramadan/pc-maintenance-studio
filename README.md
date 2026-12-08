@@ -8,6 +8,10 @@ A native Windows 11 x64 desktop app (WPF, .NET 10 LTS) that combines **safe disk
 **guided uninstaller and leftover review**. Original interface and brand.
 
 - **Dashboard** – system drive space, installed-app count, Recycle Bin size, recent activity.
+- **Storage** – read-only drive/folder explorer: treemap, largest files and folders with filters,
+  size on disk vs. file size (hard links once, sparse/compressed measured, cloud files never downloaded,
+  links never followed), local metadata-only snapshots and a growth comparison that explains the change
+  in free space and what is not accounted for.
 - **Disk Cleanup** – read-only scan of well-defined Windows/user temporary locations, error reports,
   crash dumps, caches and (opt-in) browser caches and the Recycle Bin. Review, choose Recycle Bin or
   permanent removal, confirm, see exact results.
@@ -44,7 +48,10 @@ Command-line options (for checks and automation):
 | Option | Effect |
 |---|---|
 | `--screenshot <file.png>` | Opens without focus and behind other windows, draws ~120 frames, saves a PNG, exits |
-| `--page dashboard\|cleanup\|apps\|history\|settings\|help` | Opens on that section |
+| `--page dashboard\|storage\|cleanup\|apps\|history\|settings\|help` | Opens on that section |
+| `--scan-storage <drive or folder>` | Opens Storage and starts a read-only scan of that location |
+| `--storage-compare` | Opens Storage › Growth and compares the two newest snapshots of the same location |
+| `--data-dir <folder>` | Keeps settings, history, snapshots and backups in another folder (tests, clean-machine checks) |
 | `--scan` | Opens Disk Cleanup and starts the read-only scan |
 | `--lang en\|ar` | Language for this run only (the saved choice is in Settings) |
 | `--theme System\|Light\|Dark` | Theme for this run only |

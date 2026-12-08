@@ -9,6 +9,9 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         var args = e.Args;
+        // --data-dir <folder>: keep settings, history, snapshots and backups in another folder (tests and clean-machine checks).
+        int dataDir = Array.IndexOf(args, "--data-dir");
+        if (dataDir >= 0 && dataDir + 1 < args.Length) AppPaths.DataRoot = System.IO.Path.GetFullPath(args[dataDir + 1]);
         var settings = AppSettings.Load();
         Loc.SetLanguage(settings.Language);
 
@@ -30,13 +33,14 @@ public partial class App : Application
             return;
         }
 
-        string? screenshot = null, page = null;
+        string? screenshot = null, page = null, storageScan = null;
         bool scan = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--screenshot" && i + 1 < args.Length) screenshot = System.IO.Path.GetFullPath(args[++i]);
             else if (args[i] == "--page" && i + 1 < args.Length) page = args[++i];   // dashboard | cleanup | apps | history | settings | help
             else if (args[i] == "--scan") scan = true;                                // start a read-only cleanup scan
+            else if (args[i] == "--scan-storage" && i + 1 < args.Length) storageScan = args[++i]; // open Storage and scan this drive or folder (read-only)
             else if (args[i] == "--lang" && i + 1 < args.Length) Loc.SetLanguage(args[++i]);          // en | ar, this run only
             else if (args[i] == "--theme" && i + 1 < args.Length) settings.Theme = args[++i] switch   // System | Light | Dark, this run only
             {
@@ -50,7 +54,9 @@ public partial class App : Application
         var window = new MainWindow(screenshot);
         MainWindow = window;
         window.Show();
-        if (scan) window.NavigateAndScan();
+        if (Array.IndexOf(args, "--storage-compare") >= 0) window.CompareStorageSnapshots();  // Storage > Growth with the two newest snapshots
+        else if (storageScan != null) window.ScanStorage(System.IO.Path.GetFullPath(storageScan));
+        else if (scan) window.NavigateAndScan();
         else if (page != null) window.Navigate(page);
     }
 

@@ -31,6 +31,8 @@ public static class HelpContent
             H("The sections", "الأقسام"),
             B("Dashboard – free space on the system drive, the number of installed apps, the Recycle Bin and recent activity.",
               "لوحة المعلومات – المساحة الحرة على قرص النظام، وعدد التطبيقات المثبتة، وسلة المحذوفات، والنشاط الأخير."),
+            B("Storage – see what uses space on any drive or folder, and what grew since an earlier snapshot. Read-only.",
+              "التخزين – اعرف ما يشغل المساحة على أي محرك أو مجلد، وما زاد منذ لقطة سابقة. للقراءة فقط."),
             B("Disk Cleanup – scan for temporary files, error reports and caches, then clean what you choose.",
               "تنظيف القرص – افحص الملفات المؤقتة وتقارير الأخطاء وذاكرة التخزين المؤقت، ثم نظّف ما تختاره."),
             B("Installed Apps – run an app's own uninstaller, then review what it left behind.",
@@ -41,6 +43,26 @@ public static class HelpContent
             H("Permissions", "الأذونات"),
             P("The app runs as a standard user. When a task needs administrator permission (for example cleaning the Windows Temp folder), Windows asks you once for that task only.",
               "يعمل التطبيق كمستخدم عادي. عندما تحتاج مهمة إلى إذن المسؤول (مثل تنظيف مجلد Temp الخاص بـ Windows)، يطلب Windows موافقتك مرة واحدة لتلك المهمة فقط."),
+        }),
+        new("storage", "", "What uses space and what grew", "ما يشغل المساحة وما زاد", new[]
+        {
+            P("Storage measures a drive or folder without changing anything. Choose a drive (or Choose a folder…) and select Scan. Folders appear as soon as they are measured; you can cancel and keep the results so far.",
+              "يقيس «التخزين» محركًا أو مجلدًا دون تغيير أي شيء. اختر محركًا (أو «اختيار مجلد…») ثم «فحص». تظهر المجلدات فور قياسها، ويمكنك الإلغاء مع الاحتفاظ بالنتائج حتى تلك اللحظة."),
+            H("Map, largest files and largest folders", "الخريطة وأكبر الملفات وأكبر المجلدات"),
+            B("Map – each block's area is the space a folder uses. Click a block, or press Enter in the list, to open it; Backspace goes up.",
+              "الخريطة – مساحة كل مربع تمثل ما يشغله المجلد. انقر مربعًا أو اضغط Enter في القائمة لفتحه؛ و Backspace للرجوع."),
+            B("Largest files – filter by kind, size, age and name. Largest folders – filter by size and path.",
+              "أكبر الملفات – صفِّ حسب النوع والحجم والعمر والاسم. أكبر المجلدات – صفِّ حسب الحجم والمسار."),
+            B("When a folder belongs to a Disk Cleanup category, Review in Disk Cleanup opens that category so you can scan, review and confirm there. Storage never removes anything.",
+              "عندما يتبع مجلد فئة في «تنظيف القرص»، يفتح «المراجعة في تنظيف القرص» تلك الفئة لتفحص وتراجع وتؤكد هناك. لا يحذف «التخزين» أي شيء."),
+            H("Size on disk and size of files", "الحجم على القرص وحجم الملفات"),
+            B("Space used on disk is what the files really take. It can be smaller than their size for compressed, sparse and cloud (OneDrive) files, and hard-linked data is counted once.",
+              "المساحة على القرص هي ما تشغله الملفات فعلًا. قد تكون أصغر من حجمها للملفات المضغوطة والمتفرقة والسحابية (OneDrive)، وتُحسب البيانات ذات الروابط الثابتة مرة واحدة."),
+            B("Cloud files are never downloaded to measure them. Junctions and links are never followed. Folders that can't be read are counted and listed as not readable.",
+              "لا تُنزَّل الملفات السحابية لقياسها، ولا تُتبع نقاط الربط والروابط، وتُعرض المجلدات غير القابلة للقراءة دون حسابها."),
+            H("Growth", "الزيادة"),
+            P("Each complete scan can save a snapshot: folder sizes only, kept on this PC. On the Growth tab, compare two snapshots of the same drive to see which folders grew most, how much of the drive's change in free space they explain, and what is not accounted for and why.",
+              "يمكن لكل فحص كامل حفظ لقطة: أحجام المجلدات فقط، محفوظة على هذا الكمبيوتر. في تبويب «الزيادة» قارن لقطتين للمحرك نفسه لمعرفة المجلدات الأكثر زيادة، وكم تفسر من تغير المساحة المتاحة، وما بقي دون تفسير ولماذا."),
         }),
         new("cleanup", "", "Freeing up space", "تحرير المساحة", new[]
         {
@@ -128,8 +150,10 @@ public static class HelpContent
         }),
         new("keys", "", "Keyboard shortcuts", "اختصارات لوحة المفاتيح", new[]
         {
-            B("Ctrl+1 to Ctrl+6 – Dashboard, Disk Cleanup, Installed Apps, History, Settings, Help.",
-              "Ctrl+1 إلى Ctrl+6 – لوحة المعلومات، تنظيف القرص، التطبيقات المثبتة، السجل، الإعدادات، المساعدة."),
+            B("Ctrl+1 to Ctrl+7 – Dashboard, Storage, Disk Cleanup, Installed Apps, History, Settings, Help.",
+              "Ctrl+1 إلى Ctrl+7 – لوحة المعلومات، التخزين، تنظيف القرص، التطبيقات المثبتة، السجل، الإعدادات، المساعدة."),
+            B("Storage map – Enter opens the selected folder, Backspace goes up one folder.",
+              "خريطة التخزين – Enter يفتح المجلد المحدد، و Backspace يرجع مجلدًا للأعلى."),
             B("F1 – open this help guide.", "F1 – فتح دليل المساعدة هذا."),
             B("Tab and Shift+Tab – move between controls; arrow keys move between rows.",
               "Tab و Shift+Tab – التنقل بين عناصر التحكم؛ وتنقل مفاتيح الأسهم بين الصفوف."),

@@ -1,0 +1,5 @@
+Passed!  - Failed:     0, Passed:   131, Skipped:     0, Total:   131, Duration: 6 s - PcMaintenanceStudio.Tests.dll (net10.0)
+0 Warning(s)
+0 Error(s)
+PCMaintenanceStudio.exe: UNSIGNED
+PCMaintenanceStudio-1.1.0-x64.msi: UNSIGNED

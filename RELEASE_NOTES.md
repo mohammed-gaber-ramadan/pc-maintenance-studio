@@ -1,5 +1,15 @@
 # PC Maintenance Studio - Release notes
 
+## 1.1.0 - Storage Intelligence (2026-12-08, unsigned candidate)
+
+- **New Storage section** (Ctrl+2; the other sections moved one number down): read-only scan of any fixed or removable drive or a chosen folder, with preliminary results as folders finish, Cancel that keeps the partial result, and a responsive window throughout.
+- **Map** (squarified treemap) with a keyboard-friendly list beside it, **Largest files** (filter by kind, size, last change, name) and **Largest folders** (filter by size, path, and "only folders without large subfolders").
+- **Size semantics**: space used on disk vs. size of the files; clusters, compressed and sparse files measured; hard-linked data counted once (files of 1 MB or more are checked); cloud placeholders (OneDrive and similar) are never opened for download, their online-only size is reported separately; junctions and links are never followed; unreadable folders are counted and listed; the gap between the drive's used space and what could be measured is stated.
+- **Snapshots and growth**: a complete scan can save a local, metadata-only snapshot (folder sizes; no file names, no contents). Growth compares two snapshots: change in the drive's used space, the part the scanned folders explain, the part not accounted for with reasons, the most specific folders that grew (a parent that grew only through one subfolder is not listed twice) and those that shrank.
+- **Links to Disk Cleanup**: folders recognised as an existing cleanup category say so and open that category for review; Storage adds no removal scope.
+- Built-in help and the user guide cover Storage; all new text is in English and Arabic (right-to-left).
+- Usability validation with participants (roadmap target: 4 of 5) was **not run**; no participants were available in this session.
+
 ## 1.0.2 - Repeatable Windows distribution (2026-12-08, unsigned candidate)
 
 - **MIT License** in every package: the portable ZIP, the file the installer puts on disk and the installer's license page. The .NET runtime licenses and notices ship unchanged. (1.0.1 was published under the earlier freeware terms; those downloads are unchanged.)

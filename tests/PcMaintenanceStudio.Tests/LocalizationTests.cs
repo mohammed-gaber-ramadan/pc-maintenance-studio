@@ -55,6 +55,32 @@ public class LocalizationTests
         }
     }
 
+    /// <summary>Every fixed label on every screen (XAML) has an Arabic translation.</summary>
+    [Fact]
+    public void Every_screen_label_has_arabic()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PcMaintenanceStudio.csproj"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var allowed = new HashSet<string> { "PC Maintenance", "Studio", "PC Maintenance Studio", "العربية (Arabic)" };
+        var attr = new Regex("\\b(?:Text|Content|Header|ToolTip|AutomationProperties\\.Name)=\"([^\"{][^\"]*)\"");
+        var missing = new List<string>();
+        int checkedLabels = 0;
+        foreach (var file in Directory.EnumerateFiles(dir!.FullName, "*.xaml", SearchOption.AllDirectories)
+                     .Where(f => !Regex.IsMatch(f, @"\\(bin|obj|tests|installer|dist|checks-logs)\\")))
+        {
+            foreach (Match m in attr.Matches(File.ReadAllText(file)))
+            {
+                var s = System.Net.WebUtility.HtmlDecode(m.Groups[1].Value);
+                if (!Regex.IsMatch(s, "[A-Za-z]{2}") || allowed.Contains(s)) continue;
+                checkedLabels++;
+                if (!Loc.HasArabic(s)) missing.Add($"{Path.GetFileName(file)}: {s}");
+            }
+        }
+        Assert.True(checkedLabels > 100, $"Only {checkedLabels} labels found; the source folder was not read.");
+        Assert.True(missing.Count == 0, "Missing Arabic:\n" + string.Join("\n", missing.Distinct()));
+    }
+
     [Fact]
     public void Report_summary_is_translated()
     {

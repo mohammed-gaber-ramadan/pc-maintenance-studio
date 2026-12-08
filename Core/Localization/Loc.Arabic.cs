@@ -3,7 +3,7 @@ namespace PcMaintenanceStudio.Core;
 /// <summary>Arabic translations. Keys are the exact English text; {0}, {1}… mark parts that are filled in.</summary>
 public static partial class Loc
 {
-    private static readonly Dictionary<string, string> Arabic = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> ArabicCore = new(StringComparer.Ordinal)
     {
         // ---------- Guided removal ----------
         ["Close"] = "إغلاق",

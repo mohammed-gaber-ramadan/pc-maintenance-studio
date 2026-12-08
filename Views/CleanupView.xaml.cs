@@ -140,6 +140,17 @@ public partial class CleanupView : UserControl
         if (!_busy) _ = ScanAsync();
     }
 
+    /// <summary>Opened from a Storage finding: selects that one category so the person can scan, review and confirm it. Nothing is removed here.</summary>
+    public void FocusCategory(string id)
+    {
+        var row = _rows.FirstOrDefault(r => r.Category.Id == id);
+        if (row == null) return;
+        if (!_busy) row.IsSelected = true;
+        CategoriesGrid.ScrollIntoView(row);
+        UpdateCleanButton();
+        MainWindow.Shell?.SetStatus(Loc.F("\"{0}\" is selected. Scan, review what was found, then confirm before anything is removed.", row.Name));
+    }
+
     private void ScanButton_Click(object sender, RoutedEventArgs e) => _ = ScanAsync();
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)

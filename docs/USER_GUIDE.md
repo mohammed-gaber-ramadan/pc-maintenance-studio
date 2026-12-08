@@ -2,9 +2,11 @@
 
 ## Install
 
-Run **PCMaintenanceStudio-1.0.1-x64.msi**. It installs for your account only (no administrator
-password needed) and adds *PC Maintenance Studio* to the Start menu. Remove it any time from
-Windows Settings › Apps › Installed apps.
+Run **PCMaintenanceStudio-*version*-x64.msi**. It installs for your account only (no administrator
+password needed) and adds *PC Maintenance Studio* to the Start menu. A newer installer upgrades an
+older version in place and keeps your settings, history, snapshots and backups. Remove it any time from
+Windows Settings › Apps › Installed apps. The portable ZIP runs without installing: extract it, then
+start `PCMaintenanceStudio.exe`.
 
 > If the installer isn't signed, Windows SmartScreen may warn you. Check `SIGNING-STATUS.txt` that came with it.
 
@@ -12,13 +14,38 @@ Windows Settings › Apps › Installed apps.
 
 | Keys | Action |
 |---|---|
-| Ctrl+1 … Ctrl+4 | Dashboard, Disk Cleanup, Installed Apps, History |
+| Ctrl+1 … Ctrl+7 | Dashboard, Storage, Disk Cleanup, Installed Apps, History, Settings, Help |
+| F1 | Help |
+| Enter / Backspace (Storage map list) | Open the selected folder / go up one folder |
 | Tab / Shift+Tab, arrows | Move between controls and rows |
 | Space | Tick or untick the focused check box |
 | Alt + underlined letter | Press that button (e.g. Alt+S Scan) |
 
 The app follows your Windows light or dark mode and accent colour. Status messages appear at the
 bottom of the window and are announced by screen readers.
+
+## See what uses space and what grew (Storage)
+
+Storage is read-only: it never changes or removes anything, never follows junctions or links, and
+never downloads cloud (OneDrive) files to measure them.
+
+1. Choose a drive in **Location** (or *Choose a folder…*) and select **Scan**. Folders appear as soon as
+   they are measured (*Preliminary*); **Cancel** keeps the results so far, marked *Partial*.
+2. The summary shows the **space used on disk** and the **size of the files**. They differ because small
+   files take a whole cluster, compressed, sparse and cloud files take less space than their size, and
+   hard-linked data is counted once. It also lists folders that could not be read and links that were
+   not followed, and how much of the drive's used space could not be measured.
+3. **Map**: each block's area is the space a folder uses. Click a block (or press Enter in the list
+   beside it) to open it; the up arrow or Backspace goes back.
+4. **Largest files**: filter by kind, size, last change and name. **Largest folders**: filter by size and
+   path; *Only folders without large subfolders* hides parents that are big only because of one child.
+5. When a folder belongs to a Disk Cleanup category, the details say so and **Review in Disk Cleanup…**
+   opens that category ticked, so you can scan, review and confirm it there.
+6. **Growth**: with *Save a snapshot when the scan completes* ticked, each complete scan keeps the folder
+   sizes (no file names, no contents) on this PC. Pick an earlier and a later snapshot of the same drive
+   and choose **Compare**: you see how much the drive's used space changed, how much of that the scanned
+   folders explain, what is not accounted for and why, and the folders that grew most. A folder that
+   grew only because of one subfolder is not listed twice; the subfolder is.
 
 ## Free up space (Disk Cleanup)
 
