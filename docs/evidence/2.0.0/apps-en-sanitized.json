@@ -1,0 +1,27 @@
+﻿{
+    "language":  "en",
+    "passed":  true,
+    "checks":  [
+                   {
+                       "name":  "Store apps listed for the current user",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "Updates listed with exactly one runnable match",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "Read-only rows explain why",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "Approved update reports restart required and is recorded",
+                       "passed":  true
+                   },
+                   {
+                       "name":  "Missing WinGet is explained",
+                       "passed":  true
+                   }
+               ],
+    "note":  "Details omitted: they contain names of apps installed on the test PC."
+}

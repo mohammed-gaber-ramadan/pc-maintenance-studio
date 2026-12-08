@@ -1,0 +1,22 @@
+{
+  "Version": "1.0.2",
+  "StartedUtc": "2026-12-08T12:51:15.8467235Z",
+  "Steps": [
+    {
+      "Name": "Recycle Bin removal and restore of a disposable file",
+      "Passed": true,
+      "Detail": "Recycled, found in the Recycle Bin and restored byte-for-byte."
+    },
+    {
+      "Name": "Registry backup, removal and restore of a disposable key",
+      "Passed": true,
+      "Detail": "Backed up to .reg, removed, restored with the same values."
+    },
+    {
+      "Name": "Junctions are never followed by a scan",
+      "Passed": true,
+      "Detail": "The junction was reported as skipped and nothing behind it was listed."
+    }
+  ],
+  "Passed": true
+}

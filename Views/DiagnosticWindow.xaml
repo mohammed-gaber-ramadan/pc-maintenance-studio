@@ -1,0 +1,28 @@
+<Window x:Class="PcMaintenanceStudio.Views.DiagnosticWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Diagnostic report" Width="900" Height="680" MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+    <Grid Margin="24,20,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Diagnostic report" Style="{StaticResource PageTitle}" FontSize="24" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,0,0,12"
+                       Text="This is exactly what will be saved. Your name, computer name, e-mail addresses, account ID and profile folder are replaced with placeholders. Read it, then save it and share it only if you choose to." />
+        </StackPanel>
+        <TextBox Grid.Row="1" x:Name="Preview" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5" TextWrapping="Wrap" FlowDirection="LeftToRight"
+                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Report preview" />
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Close" Padding="18,7" Margin="0,0,8,0" IsCancel="True" Click="Close_Click" />
+                <Button x:Name="SaveButton" Padding="18,7" Style="{DynamicResource AccentButtonStyle}" Click="Save_Click"><AccessText Text="_Save…" /></Button>
+            </StackPanel>
+            <TextBlock x:Name="SavedText" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</Window>

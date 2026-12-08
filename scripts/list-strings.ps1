@@ -12,7 +12,7 @@ foreach ($f in Get-ChildItem $root -Recurse -Include *.xaml -File | Where-Object
     }
 }
 
-foreach ($f in Get-ChildItem $root -Recurse -Include *.cs -File | Where-Object { $_.FullName -notmatch '\\(bin|obj|tests|installer|dist|scripts)\\|HelpContent|Loc\.Arabic|NativeMethods|GlobalUsings' }) {
+foreach ($f in Get-ChildItem $root -Recurse -Include *.cs -File | Where-Object { $_.FullName -notmatch '\\(bin|obj|tests|installer|dist|scripts)\\|HelpContent|Loc\.Arabic|NativeMethods|SelfTest|GlobalUsings' }) {
     $t = [IO.File]::ReadAllText($f.FullName)
     foreach ($m in [regex]::Matches($t, '(?<![@$\w])"((?:[^"\\\r\n]|\\.)*)"')) {
         $s = $m.Groups[1].Value -replace '\\"', '"' -replace '\\n', "`n" -replace '\\\\', '\'
@@ -29,7 +29,7 @@ foreach ($f in Get-ChildItem $root -Recurse -Include *.cs -File | Where-Object {
 }
 
 # Compare against the Arabic table by text: keys are the first quoted string on each table line.
-$arabicFile = [IO.File]::ReadAllText((Join-Path $root "Core\Localization\Loc.Arabic.cs"))
+$arabicFile = (Get-ChildItem (Join-Path $root "Core\Localization") -Filter 'Loc.Arabic*.cs' | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
 $keys = New-Object System.Collections.Generic.HashSet[string]
 foreach ($m in [regex]::Matches($arabicFile, '\["((?:[^"\\]|\\.)*)"\]')) { [void]$keys.Add(($m.Groups[1].Value -replace '\\"', '"' -replace '\\n', "`n" -replace '\\\\', '\')) }
 $missing = $found | Where-Object { $All -or -not $keys.Contains($_) } | Sort-Object

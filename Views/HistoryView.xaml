@@ -57,6 +57,10 @@
                             <TextBlock x:Name="DetailRecovery" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                         </StackPanel>
                         <WrapPanel Grid.Row="1" Margin="0,12,0,0">
+                            <Button x:Name="RestoreFileButton" Content="Restore selected _file" Padding="12,5" Margin="0,0,8,6" IsEnabled="False" Click="RestoreFileButton_Click"
+                                    ToolTip="Puts the selected file back from the Recycle Bin to where it was" />
+                            <Button x:Name="RestoreAllButton" Content="Restore all recycled _items…" Padding="12,5" Margin="0,0,8,6" Click="RestoreAllButton_Click"
+                                    ToolTip="Puts every item of this entry that is still in the Recycle Bin back where it was; nothing is overwritten" />
                             <Button x:Name="OpenBinButton" Content="Open _Recycle Bin" Padding="12,5" Margin="0,0,8,6" Click="OpenBinButton_Click" />
                             <Button x:Name="OpenBackupButton" Content="Open _backup folder" Padding="12,5" Margin="0,0,8,6" Click="OpenBackupButton_Click" />
                             <Button x:Name="RestoreButton" Content="Re_store selected registry key…" Padding="12,5" Margin="0,0,8,6"

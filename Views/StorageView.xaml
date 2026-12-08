@@ -1,0 +1,262 @@
+<UserControl x:Class="PcMaintenanceStudio.Views.StorageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:PcMaintenanceStudio.Ui">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Storage" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,0,0,12"
+                       Text="See what uses space and what grew since an earlier snapshot. Read-only: nothing is changed or removed here, links are never followed, and cloud files are never downloaded." />
+        </StackPanel>
+
+        <!-- Toolbar -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                <TextBlock Text="Location:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ComboBox x:Name="LocationBox" MinWidth="300" SelectionChanged="LocationBox_SelectionChanged"
+                          AutomationProperties.Name="Drive or folder to scan" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,16,6">
+                <Button x:Name="ScanButton" Padding="18,7" Margin="0,0,8,0" MinWidth="96"
+                        Style="{DynamicResource AccentButtonStyle}" Click="ScanButton_Click"><AccessText Text="_Scan" /></Button>
+                <Button x:Name="CancelButton" Content="_Cancel" Padding="18,7" MinWidth="96" IsEnabled="False" Click="CancelButton_Click" />
+            </StackPanel>
+            <CheckBox x:Name="SaveSnapshotCheck" Content="Save a snapshot when the scan completes" VerticalAlignment="Center" IsChecked="True"
+                      Margin="0,0,0,6" ToolTip="Keeps folder sizes only (no file names or contents) on this PC, to compare growth later" />
+        </WrapPanel>
+
+        <Border Grid.Row="2" x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,0,0,8">
+            <StackPanel>
+                <ProgressBar Height="4" IsIndeterminate="True" AutomationProperties.Name="Scan in progress" />
+                <TextBlock x:Name="ProgressText" Style="{StaticResource Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Summary -->
+        <Border Grid.Row="3" x:Name="SummaryPanel" Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,10" Visibility="Collapsed">
+            <StackPanel>
+                <WrapPanel>
+                    <StackPanel Margin="0,0,32,4">
+                        <TextBlock Text="Space used on disk" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="SumAllocated" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,4">
+                        <TextBlock Text="Size of the files" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="SumLogical" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,4">
+                        <TextBlock Text="Files and folders" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="SumCounts" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,32,4">
+                        <TextBlock Text="Drive" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="SumVolume" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </StackPanel>
+                </WrapPanel>
+                <TextBlock x:Name="SumCoverage" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <TabControl Grid.Row="4" x:Name="Tabs" AutomationProperties.Name="Storage views">
+            <!-- Map -->
+            <TabItem Header="Map">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button x:Name="UpButton" DockPanel.Dock="Left" Padding="10,4" Margin="0,0,10,0" IsEnabled="False" Click="UpButton_Click"
+                                AutomationProperties.Name="Up one folder (Backspace)" ToolTip="Up one folder (Backspace)">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE74A;" FontSize="14" />
+                        </Button>
+                        <TextBlock x:Name="CurrentPath" Style="{StaticResource PathCaption}" FontSize="14" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    </DockPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="2"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                            <Grid>
+                                <ui:TreemapControl x:Name="Map" AutomationProperties.Name="Folder map" />
+                                <TextBlock x:Name="MapEmpty" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Margin="20" TextAlignment="Center" Text="Choose a drive or folder and select Scan." />
+                            </Grid>
+                        </Border>
+                        <DataGrid Grid.Column="2" x:Name="ChildrenGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0"
+                                  AutomationProperties.Name="Contents of this folder (Enter opens a folder)"
+                                  SelectionChanged="ChildrenGrid_SelectionChanged" MouseDoubleClick="ChildrenGrid_MouseDoubleClick"
+                                  PreviewKeyDown="ChildrenGrid_PreviewKeyDown">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" ElementStyle="{StaticResource DataCell}" Width="2*" />
+                                <DataGridTextColumn Header="On disk" Binding="{Binding AllocatedText}" Width="90" SortMemberPath="Allocated" />
+                                <DataGridTextColumn Header="Share" Binding="{Binding ShareText}" Width="64" SortMemberPath="Allocated" />
+                                <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" Width="80" SortMemberPath="Files" />
+                                <DataGridTextColumn Header="Notes" Binding="{Binding Note}" Width="1.3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                    <Border Grid.Row="2" x:Name="DetailPanel" Style="{StaticResource Card}" Padding="14,10" Margin="0,10,0,0" Visibility="Collapsed">
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Button x:Name="OpenFolderButton" Content="Open in File _Explorer" Padding="12,5" Margin="8,0,0,0" Click="OpenFolderButton_Click" />
+                                <Button x:Name="CleanupLinkButton" Padding="12,5" Margin="8,0,0,0" Click="CleanupLinkButton_Click" Visibility="Collapsed" />
+                            </WrapPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="DetailTitle" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                           FlowDirection="LeftToRight" TextAlignment="{DynamicResource DataTextAlignment}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="DetailText" Style="{StaticResource Caption}" />
+                                <TextBlock x:Name="DetailCleanup" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Largest files -->
+            <TabItem Header="Largest files">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel>
+                        <ComboBox x:Name="KindFilter" MinWidth="190" Margin="0,0,8,8" SelectionChanged="Filter_Changed" AutomationProperties.Name="Kind of file" />
+                        <ComboBox x:Name="FileSizeFilter" MinWidth="150" Margin="0,0,8,8" SelectionChanged="Filter_Changed" AutomationProperties.Name="Minimum size" />
+                        <ComboBox x:Name="AgeFilter" MinWidth="200" Margin="0,0,8,8" SelectionChanged="Filter_Changed" AutomationProperties.Name="Last changed" />
+                        <Grid Width="240" Margin="0,0,8,8">
+                            <TextBox x:Name="FileNameFilter" Padding="8,5" TextChanged="Filter_Changed" AutomationProperties.Name="Name contains" />
+                            <TextBlock x:Name="FileNameHint" Text="Name contains" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="FilesCount" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="4,0,0,8" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" AutomationProperties.Name="Largest files">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" ElementStyle="{StaticResource DataCell}" Width="1.4*" />
+                            <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" ElementStyle="{StaticResource PathCell}" Width="2.2*" />
+                            <DataGridTextColumn Header="On disk" Binding="{Binding AllocatedText}" Width="90" SortMemberPath="Allocated" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding LogicalText}" Width="90" SortMemberPath="Logical" />
+                            <DataGridTextColumn Header="Changed" Binding="{Binding ChangedText}" Width="100" SortMemberPath="Changed" />
+                            <DataGridTextColumn Header="Kind" Binding="{Binding KindText}" Width="120" />
+                            <DataGridTextColumn Header="Notes" Binding="{Binding Note}" Width="1.3*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Caption}" Margin="0,8,0,0"
+                               Text="The largest files of each kind are listed. To free space, use the app that owns a file or Disk Cleanup; this page never removes anything." />
+                </Grid>
+            </TabItem>
+
+            <!-- Largest folders -->
+            <TabItem Header="Largest folders">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel>
+                        <ComboBox x:Name="FolderSizeFilter" MinWidth="150" Margin="0,0,8,8" SelectionChanged="Filter_Changed" AutomationProperties.Name="Minimum folder size" />
+                        <Grid Width="240" Margin="0,0,8,8">
+                            <TextBox x:Name="FolderNameFilter" Padding="8,5" TextChanged="Filter_Changed" AutomationProperties.Name="Folder path contains" />
+                            <TextBlock x:Name="FolderNameHint" Text="Path contains" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </Grid>
+                        <CheckBox x:Name="DeepestOnly" Content="Only folders without large subfolders" VerticalAlignment="Center" Margin="4,0,12,8"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"
+                                  ToolTip="Hide parent folders that are big only because of one big subfolder" />
+                        <Button x:Name="ShowInMapButton" Content="Show in _map" Padding="12,5" Margin="0,0,8,8" Click="ShowInMapButton_Click" />
+                        <TextBlock x:Name="FoldersCount" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="4,0,0,8" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" x:Name="FoldersGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" AutomationProperties.Name="Largest folders"
+                              MouseDoubleClick="ShowInMapButton_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Folder" Binding="{Binding Path}" ElementStyle="{StaticResource PathCell}" Width="3*" />
+                            <DataGridTextColumn Header="On disk" Binding="{Binding AllocatedText}" Width="90" SortMemberPath="Allocated" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding LogicalText}" Width="90" SortMemberPath="Logical" />
+                            <DataGridTextColumn Header="Files" Binding="{Binding FilesText}" Width="90" SortMemberPath="Files" />
+                            <DataGridTextColumn Header="Cleanup category" Binding="{Binding CleanupText}" Width="1.4*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Growth -->
+            <TabItem Header="Growth">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel>
+                        <TextBlock Text="Before:" VerticalAlignment="Center" Margin="0,0,8,8" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <ComboBox x:Name="BeforeBox" Width="300" Margin="0,0,16,8" AutomationProperties.Name="Earlier snapshot" />
+                        <TextBlock Text="After:" VerticalAlignment="Center" Margin="0,0,8,8" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <ComboBox x:Name="AfterBox" Width="300" Margin="0,0,16,8" AutomationProperties.Name="Later snapshot" />
+                        <Button x:Name="CompareButton" Padding="16,6" Margin="0,0,8,8" Style="{DynamicResource AccentButtonStyle}" Click="CompareButton_Click"><AccessText Text="C_ompare" /></Button>
+                        <Button x:Name="DeleteSnapshotButton" Content="_Delete snapshot…" Padding="12,6" Margin="0,0,8,8" Click="DeleteSnapshotButton_Click"
+                                ToolTip="Deletes the snapshot chosen under Before" />
+                        <Button x:Name="SaveReportButton" Content="Save _report…" Padding="12,6" Margin="0,0,8,8" IsEnabled="False" Click="SaveReportButton_Click"
+                                ToolTip="Saves this before-and-after comparison as a web page you can keep or share" />
+                    </WrapPanel>
+                    <TextBlock Grid.Row="1" x:Name="SnapshotsHint" Style="{StaticResource Caption}" Margin="0,0,0,8"
+                               Text="Snapshots keep folder sizes only, on this PC. Scan the same drive twice (days apart) to see what grew." />
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel x:Name="GrowthPanel" Visibility="Collapsed">
+                            <Border Style="{StaticResource Card}" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="GrowthTitle" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock x:Name="GrowthVolume" Style="{StaticResource Caption}" FontSize="14" />
+                                    <TextBlock x:Name="GrowthScanned" Style="{StaticResource Caption}" FontSize="14" />
+                                    <TextBlock x:Name="GrowthUnaccounted" Style="{StaticResource Caption}" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="GrowthReasons" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="Folders that grew the most" Style="{StaticResource SectionTitle}" Margin="0,14,0,6" />
+                            <DataGrid x:Name="GrowGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single"
+                                      GridLinesVisibility="Horizontal" RowHeaderWidth="0" MaxHeight="330" AutomationProperties.Name="Folders that grew the most"
+                                      MouseDoubleClick="GrowGrid_MouseDoubleClick">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="36" />
+                                    <DataGridTextColumn Header="Folder" Binding="{Binding Path}" ElementStyle="{StaticResource PathCell}" Width="3*" />
+                                    <DataGridTextColumn Header="Before" Binding="{Binding BeforeText}" Width="90" />
+                                    <DataGridTextColumn Header="After" Binding="{Binding AfterText}" Width="90" />
+                                    <DataGridTextColumn Header="Change" Binding="{Binding ChangeText}" Width="90" SortMemberPath="Delta" />
+                                    <DataGridTextColumn Header="Not in subfolders below" Binding="{Binding OwnText}" Width="1.1*" />
+                                    <DataGridTextColumn Header="Cleanup category" Binding="{Binding CleanupText}" Width="1.3*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="Folders that shrank the most" Style="{StaticResource SectionTitle}" Margin="0,14,0,6" />
+                            <DataGrid x:Name="ShrinkGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single"
+                                      GridLinesVisibility="Horizontal" RowHeaderWidth="0" MaxHeight="220" AutomationProperties.Name="Folders that shrank the most">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Folder" Binding="{Binding Path}" ElementStyle="{StaticResource PathCell}" Width="3*" />
+                                    <DataGridTextColumn Header="Before" Binding="{Binding BeforeText}" Width="90" />
+                                    <DataGridTextColumn Header="After" Binding="{Binding AfterText}" Width="90" />
+                                    <DataGridTextColumn Header="Change" Binding="{Binding ChangeText}" Width="90" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

@@ -1,0 +1,24 @@
+﻿{
+    "Old":  {
+                "File":  "PCMaintenanceStudio-1.0.1-x64.msi",
+                "Sha256":  "f501b834474c70dfe81006cf8fc65517b11702af37df4e641480f9222f642c78",
+                "Version":  "1.0.1",
+                "ProductCode":  "{C7AA0A65-D426-4B80-B5F9-F7BD61C1B4C5}",
+                "UpgradeCode":  "{6F1D3C2A-8E54-4B7C-9A21-3D5E7F90B4C1}",
+                "Scope":  "perUser"
+            },
+    "New":  {
+                "File":  "PCMaintenanceStudio-1.0.2-x64.msi",
+                "Sha256":  "114ec9eaacc666af43dcf4093bc6bc632b7c76a74749fa79bab2f609c8d033cf",
+                "Version":  "1.0.2",
+                "ProductCode":  "{BF4C65F8-6A79-4380-BD76-E3991A9FFEFA}",
+                "UpgradeCode":  "{6F1D3C2A-8E54-4B7C-9A21-3D5E7F90B4C1}",
+                "Scope":  "perUser"
+            },
+    "SharedComponents":  9,
+    "Problems":  [
+
+                 ],
+    "Passed":  true,
+    "Note":  "Static check of package metadata only. It does not install anything; run scripts\\sandbox\\clean-machine-test.ps1 for the install, upgrade and removal cycle."
+}

@@ -57,6 +57,10 @@ Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $zip
 $artifacts = @((Join-Path $publish 'PCMaintenanceStudio.exe'), $msi, $zip)
 $lines = foreach ($a in $artifacts) { '{0}  {1}' -f (Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash.ToLower(), (Split-Path $a -Leaf) }
 Set-Content -LiteralPath (Join-Path $dist 'SHA256SUMS.txt') -Value $lines
+# Keep each version's candidate files: the installer build clears dist\installer, so copy them aside.
+$keep = Join-Path $dist "candidates\$version"
+New-Item -ItemType Directory -Force -Path $keep | Out-Null
+foreach ($f in @($msi, $zip, (Join-Path $dist 'SHA256SUMS.txt'), (Join-Path $dist 'SIGNING-STATUS.txt'), (Join-Path $dist 'VERIFICATION-STATUS.txt'))) { Copy-Item -LiteralPath $f -Destination $keep -Force }
 Write-Host 'Release artifacts:'
 $artifacts | ForEach-Object { Write-Host "  $_" }
 $status | Write-Host

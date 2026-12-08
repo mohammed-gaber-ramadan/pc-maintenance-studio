@@ -1,0 +1,32 @@
+﻿{
+    "root":  "C:\\",
+    "language":  "ar",
+    "passed":  true,
+    "checks":  [
+                   {
+                       "name":  "Preliminary results shown while scanning",
+                       "passed":  true,
+                       "detail":  "busy=True, rows=22, progress=\"نتائج أولية: 140٬457 ملف في 23٬514 مجلد، 100٫6 ج.ب حتى الآن · C:\\Users\\\u003cuser\u003e\\.codex\\plugins\\cache\\openai-curated-remote\\app-6a2b62fd753c8191bcff02ac79b54c6b\\5.4.0\""
+                   },
+                   {
+                       "name":  "Cancel stops the scan promptly",
+                       "passed":  true,
+                       "detail":  "stopped after 77 ms"
+                   },
+                   {
+                       "name":  "Partial result kept and marked",
+                       "passed":  true,
+                       "detail":  "cancelled=True, complete=False, files=164893"
+                   },
+                   {
+                       "name":  "No snapshot saved for a partial scan",
+                       "passed":  true,
+                       "detail":  "0 snapshot files"
+                   },
+                   {
+                       "name":  "UI thread stayed responsive (longest pause under 500 ms)",
+                       "passed":  true,
+                       "detail":  "longest pause 297 ms"
+                   }
+               ]
+}

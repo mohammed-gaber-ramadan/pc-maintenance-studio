@@ -1,0 +1,76 @@
+{
+  "language": "en",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Plan lists every item with status",
+      "passed": true,
+      "detail": "4 rows, 1 not eligible"
+    },
+    {
+      "name": "Not-eligible item is not included and says why",
+      "passed": true,
+      "detail": "Left alone: Read-only file; left alone."
+    },
+    {
+      "name": "Recycle Bin plan can be confirmed without the permanent acknowledgement",
+      "passed": true,
+      "detail": "Clean 12.0 KB"
+    },
+    {
+      "name": "Unticking updates the totals",
+      "passed": true,
+      "detail": "2 items in 1 category, 8.0 KB in total."
+    },
+    {
+      "name": "Confirm closes the review as confirmed",
+      "passed": true,
+      "detail": "True"
+    },
+    {
+      "name": "Permanent plan needs the acknowledgement first",
+      "passed": true,
+      "detail": "before=False, after=True"
+    },
+    {
+      "name": "Cancel closes without confirming",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Only included eligible items were moved to the Recycle Bin",
+      "passed": true,
+      "detail": "8.0 KB moved to the Recycle Bin, 2 items done."
+    },
+    {
+      "name": "Restore button offered for the entry",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Recycled files restored byte-for-byte to their places",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Restore recorded in History",
+      "passed": true,
+      "detail": "2 items restored, 0 left as they are."
+    },
+    {
+      "name": "Interrupted run reported in History with true outcomes",
+      "passed": true,
+      "detail": "2.0 KB freed, 1 item done, 1 skipped, cancelled (2 not processed)."
+    },
+    {
+      "name": "Person told about it",
+      "passed": true,
+      "detail": "2 items restored, 0 left as they are. | The cleanup started 12/9/2026 12:25 AM was interrupted: 1 items finished, 1 were in progress and were checked again now, 2 were not started.\n\nNothing was repeated. Each item\u0027s real state is in History; scan again to clean what was not processed."
+    },
+    {
+      "name": "Nothing left to recover on the next start",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

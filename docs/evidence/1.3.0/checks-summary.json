@@ -1,0 +1,13 @@
+﻿{
+    "Version":  "1.3.0",
+    "CheckedUtc":  "2026-12-08 22:15:17Z",
+    "PackageVerification":  "passed",
+    "UpgradeCheckFromPrevious":  "passed",
+    "PackagedSelfTest":  "passed",
+    "PackagedStartCheck":  "passed",
+    "Extra":  [
+                  "apps-en-sanitized.json",
+                  "apps-ar-sanitized.json"
+              ],
+    "CleanMachineCycle":  "not run here (needs Windows Sandbox or a clean VM: scripts\\sandbox\\run-in-windows-sandbox.ps1)"
+}

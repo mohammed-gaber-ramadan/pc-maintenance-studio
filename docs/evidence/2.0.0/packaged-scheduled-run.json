@@ -1,0 +1,24 @@
+﻿[
+    {
+        "StartedUtc":  "2026-12-08T22:25:44.912513Z",
+        "FinishedUtc":  "2026-12-08T22:25:44.9128554Z",
+        "Result":  "SkippedDisabled",
+        "Root":  "D:\\Craft Anything Projects\\PC Maintenance Studio\\app\\checks-logs\\sched-pkg-2.0.0\\root",
+        "SnapshotId":  null,
+        "SnapshotsRemoved":  0,
+        "Alerts":  0,
+        "AlertsSuppressed":  0,
+        "Detail":  "Scheduled snapshots are turned off; nothing was scanned."
+    },
+    {
+        "StartedUtc":  "2026-12-08T22:25:43.8798586Z",
+        "FinishedUtc":  "2026-12-08T22:25:43.9521904Z",
+        "Result":  "Completed",
+        "Root":  "D:\\Craft Anything Projects\\PC Maintenance Studio\\app\\checks-logs\\sched-pkg-2.0.0\\root",
+        "SnapshotId":  "20261208-222543-3cb97a",
+        "SnapshotsRemoved":  0,
+        "Alerts":  0,
+        "AlertsSuppressed":  0,
+        "Detail":  "First snapshot of this location saved."
+    }
+]

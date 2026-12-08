@@ -1,0 +1,4 @@
+Artifacts built 2026-12-08 22:24:48Z
+Automated tests passed in this packaging run.
+MSI ICE validation passed. Exact-package install/removal verification is still required.
+Packaging alone does not establish publish readiness.

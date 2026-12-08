@@ -47,6 +47,10 @@ public partial class DashboardView : UserControl
             Recent.ItemsSource = history.Take(5).ToList();
             NoActivity.Visibility = history.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+            var alerts = Core.Automation.AlertStore.Active().Take(5).ToList();
+            AlertsList.ItemsSource = alerts;
+            AlertsCard.Visibility = alerts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
             var apps = await Task.Run(InstalledAppsProvider.GetInstalledApps);
             AppsCount.Text = apps.Count.ToString("N0");
             int machine = apps.Count(a => a.IsMachineWide);
@@ -64,6 +68,19 @@ public partial class DashboardView : UserControl
     }
 
     private void ScanButton_Click(object sender, RoutedEventArgs e) => MainWindow.Shell?.NavigateAndScan();
+
+    private void ShowAlert_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: Core.Automation.StorageAlert a }) MainWindow.Shell?.ShowStorageComparison(a.OlderSnapshotId, a.NewerSnapshotId);
+    }
+
+    private void DismissAlert_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: Core.Automation.StorageAlert a }) return;
+        Core.Automation.AlertStore.Dismiss(a.Id);
+        Refresh();
+        MainWindow.Shell?.SetStatus(Loc.T("Alert dismissed."));
+    }
 
     private void AppsButton_Click(object sender, RoutedEventArgs e) => MainWindow.Shell?.Navigate("apps");
 }

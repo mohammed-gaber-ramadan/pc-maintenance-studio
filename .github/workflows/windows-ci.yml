@@ -1,0 +1,63 @@
+name: Windows build, tests and packages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build PcMaintenanceStudio.csproj -c Release --nologo
+
+      - name: Automated tests
+        run: dotnet test tests\PcMaintenanceStudio.Tests\PcMaintenanceStudio.Tests.csproj -c Release --nologo --logger "trx;LogFileName=tests.trx" --results-directory test-results
+
+      - name: Release packages (tests again, publish, MSI with ICE validation, ZIP, checksums)
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+
+      - name: Verify packages (payload, checksums, MIT license, runtime notices)
+        shell: pwsh
+        run: ./scripts/verify-packages.ps1
+
+      # Informational on hosted runners (their service account may have no Recycle Bin); the
+      # authoritative run is scripts/sandbox/run-in-windows-sandbox.ps1 on a clean desktop session.
+      - name: Recovery self-test of the published program (disposable fixtures, informational)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content PcMaintenanceStudio.csproj)).Project.PropertyGroup.Version
+          $exe = "dist/PCMaintenanceStudio-$version-win-x64/PCMaintenanceStudio.exe"
+          $p = Start-Process $exe -ArgumentList '--self-test', "$PWD/test-results/selftest.json" -Wait -PassThru
+          Get-Content test-results/selftest.json
+          if ($p.ExitCode -ne 0) { throw 'Self-test failed.' }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-packages
+          path: |
+            dist/installer/*.msi
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            dist/SIGNING-STATUS.txt
+            dist/VERIFICATION-STATUS.txt

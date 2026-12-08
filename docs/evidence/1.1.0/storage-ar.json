@@ -1,0 +1,32 @@
+﻿{
+    "root":  "C:\\",
+    "language":  "ar",
+    "passed":  true,
+    "checks":  [
+                   {
+                       "name":  "Preliminary results shown while scanning",
+                       "passed":  true,
+                       "detail":  "busy=True, rows=22, progress=\"نتائج أولية: 171٬513 ملف في 27٬938 مجلد، 116٫8 ج.ب حتى الآن · C:\\Windows\\System32\\ru-RU\""
+                   },
+                   {
+                       "name":  "Cancel stops the scan promptly",
+                       "passed":  true,
+                       "detail":  "stopped after 52 ms"
+                   },
+                   {
+                       "name":  "Partial result kept and marked",
+                       "passed":  true,
+                       "detail":  "cancelled=True, complete=False, files=187887"
+                   },
+                   {
+                       "name":  "No snapshot saved for a partial scan",
+                       "passed":  true,
+                       "detail":  "0 snapshot files"
+                   },
+                   {
+                       "name":  "UI thread stayed responsive (longest pause under 500 ms)",
+                       "passed":  true,
+                       "detail":  "longest pause 261 ms"
+                   }
+               ]
+}

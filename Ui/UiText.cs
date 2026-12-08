@@ -48,14 +48,21 @@ public static class UiText
 /// <summary>Message boxes that read right-to-left in Arabic.</summary>
 public static class Dialog
 {
+    /// <summary>For automated UI checks only: answers confirmations and records messages instead of showing them.</summary>
+    public static Func<string, bool>? AutoAnswer { get; set; }
+    public static List<string> Shown { get; } = new();
+
     private static MessageBoxOptions Options => Loc.IsArabic ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
 
     public static bool Confirm(DependencyObject owner, string text, string caption, bool warning = false) =>
-        MessageBox.Show(Window.GetWindow(owner)!, text, caption, MessageBoxButton.YesNo,
+        AutoAnswer != null ? AutoAnswer(text) : MessageBox.Show(Window.GetWindow(owner)!, text, caption, MessageBoxButton.YesNo,
             warning ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No, Options) == MessageBoxResult.Yes;
 
-    public static void Info(DependencyObject owner, string text, string caption, MessageBoxImage icon = MessageBoxImage.Information) =>
+    public static void Info(DependencyObject owner, string text, string caption, MessageBoxImage icon = MessageBoxImage.Information)
+    {
+        if (AutoAnswer != null) { Shown.Add(text); return; }
         MessageBox.Show(Window.GetWindow(owner)!, text, caption, MessageBoxButton.OK, icon, MessageBoxResult.OK, Options);
+    }
 }
 
 /// <summary>Shared behaviour for data grids: smooth pixel scrolling instead of jumping a whole row (or group) at a time.</summary>

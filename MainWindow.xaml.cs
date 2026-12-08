@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public static MainWindow? Shell { get; private set; }
 
     private readonly DashboardView _dashboard = new();
+    private readonly StorageView _storage = new();
     private readonly CleanupView _cleanup = new();
     private readonly AppsView _apps = new();
     private readonly HistoryView _history = new();
@@ -69,7 +70,34 @@ public partial class MainWindow : Window
         }
 
         PreviewKeyDown += OnPreviewKeyDown;
+        Loaded += async (_, _) => await RecoverInterruptedAsync();
         Nav.SelectedIndex = 0;
+    }
+
+    /// <summary>
+    /// Reports cleanups that stopped before finishing (the app closed, crashed or Windows restarted) as History entries.
+    /// Recovery never repeats or continues a removal.
+    /// </summary>
+    public async Task RecoverInterruptedAsync()
+    {
+        List<Core.Plans.InterruptedSession> sessions;
+        try { sessions = await Task.Run(() => Core.Plans.JournalRecovery.Recover()); }
+        catch { return; }
+        if (sessions.Count == 0) return;
+        var lines = new List<string>();
+        foreach (var s in sessions)
+        {
+            var entry = HistoryEntry.From("Cleanup", Loc.F("Interrupted cleanup: {0}", s.Header.Title), s.Report);
+            entry.Time = s.Header.StartedUtc.ToLocalTime();
+            HistoryStore.Add(entry);
+            lines.Add(Loc.F("The cleanup started {0} was interrupted: {1:N0} items finished, {2:N0} were in progress and were checked again now, {3:N0} were not started.",
+                entry.Time.ToString("g"), s.Confirmed, s.Unfinished, s.NeverStarted));
+        }
+        HistoryChanged();
+        SetStatus(lines[0]);
+        if (_screenshotPath == null)
+            Dialog.Info(this, string.Join("\n\n", lines) + "\n\n" + Loc.T("Nothing was repeated. Each item's real state is in History; scan again to clean what was not processed."),
+                Loc.T("A cleanup was interrupted"), MessageBoxImage.Warning);
     }
 
     public void Navigate(string page)
@@ -82,6 +110,38 @@ public partial class MainWindow : Window
     {
         Navigate("cleanup");
         _cleanup.StartScanFromDashboard();
+    }
+
+    /// <summary>From a Storage finding: open Disk Cleanup with that category selected for review.</summary>
+    public void ReviewCleanupCategory(string categoryId)
+    {
+        Navigate("cleanup");
+        _cleanup.FocusCategory(categoryId);
+    }
+
+    public void ShowAppsTab(string tab)
+    {
+        Navigate("apps");
+        _apps.ShowTab(tab switch { "store" => 1, "updates" => 2, _ => 0 });
+        if (tab == "updates") _ = _apps.Updates.CheckAsync();
+    }
+
+    public void ShowStorageComparison(string olderId, string newerId)
+    {
+        Navigate("storage");
+        _storage.CompareIds(olderId, newerId);
+    }
+
+    public void CompareStorageSnapshots()
+    {
+        Navigate("storage");
+        _storage.CompareLatest();
+    }
+
+    public void ScanStorage(string path)
+    {
+        Navigate("storage");
+        _storage.StartScan(path);
     }
 
     public void SetStatus(string text)
@@ -102,6 +162,7 @@ public partial class MainWindow : Window
         if (Nav.SelectedItem is not ListBoxItem item) return;
         UserControl view = (string)item.Tag switch
         {
+            "storage" => _storage,
             "cleanup" => _cleanup,
             "apps" => _apps,
             "history" => _history,
@@ -115,10 +176,11 @@ public partial class MainWindow : Window
         if (view == _dashboard) _dashboard.Refresh();
         if (view == _cleanup) _cleanup.Opened();
         if (view == _settings) _settings.Load();
+        if (view == _storage) _storage.Opened();
     }
 
     /// <summary>True while a scan, cleanup, uninstall or leftover removal is running.</summary>
-    public bool IsBusy => _cleanup.IsBusy || _apps.IsBusy;
+    public bool IsBusy => _cleanup.IsBusy || _apps.IsBusy || _storage.IsBusy;
 
     /// <summary>Settings that apply without reopening the window.</summary>
     public void SettingsChanged() => _cleanup.ApplySettings();
@@ -141,7 +203,8 @@ public partial class MainWindow : Window
         int index = e.Key switch
         {
             Key.D1 or Key.NumPad1 => 0, Key.D2 or Key.NumPad2 => 1, Key.D3 or Key.NumPad3 => 2,
-            Key.D4 or Key.NumPad4 => 3, Key.D5 or Key.NumPad5 => 4, Key.D6 or Key.NumPad6 => 5, _ => -1,
+            Key.D4 or Key.NumPad4 => 3, Key.D5 or Key.NumPad5 => 4, Key.D6 or Key.NumPad6 => 5,
+            Key.D7 or Key.NumPad7 => 6, _ => -1,
         };
         if (index < 0) return;
         Nav.SelectedIndex = index;
@@ -155,6 +218,7 @@ public partial class MainWindow : Window
         bool pageReady = Host.Content == _dashboard ? _dashboard.IsReady
             : Host.Content == _cleanup ? !_cleanup.IsBusy
             : Host.Content == _apps ? _apps.IsReady
+            : Host.Content == _storage ? _storage.IsReady
             : true;
         bool ready = pageReady || DateTime.UtcNow - _shotStarted > TimeSpan.FromSeconds(60);
         if (_frames < 120 || !ready) return;

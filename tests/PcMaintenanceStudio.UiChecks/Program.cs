@@ -26,6 +26,18 @@ internal static class Program
         var output = Path.GetFullPath(args[0]);
         Directory.CreateDirectory(output);
         int exitCode = 1;
+        var scenario = args.ElementAtOrDefault(2) ?? "cleanup-guidance";
+        if (scenario != "cleanup-guidance")
+        {
+            app.Dispatcher.InvokeAsync(async () =>
+            {
+                try { exitCode = await Scenarios.Run(app, scenario, output, language, args.Skip(3).ToArray()); }
+                catch (Exception ex) { Console.Error.WriteLine(ex); }
+                finally { app.Shutdown(exitCode); }
+            });
+            app.Run();
+            return exitCode;
+        }
         app.Dispatcher.InvokeAsync(async () =>
         {
             MainWindow? main = null;

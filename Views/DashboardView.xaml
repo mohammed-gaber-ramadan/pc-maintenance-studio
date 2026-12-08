@@ -72,6 +72,30 @@
                 </Border>
             </Grid>
 
+            <Border x:Name="AlertsCard" Style="{StaticResource WarningCard}" Margin="0,14,0,0" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Storage alerts" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8"
+                               Text="From your scheduled snapshots. Nothing was removed; open Storage to see what grew." />
+                    <ItemsControl x:Name="AlertsList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="{Binding ShowText}" Padding="10,4" Margin="8,0,0,0" Click="ShowAlert_Click" />
+                                        <Button Content="{Binding DismissText}" Padding="10,4" Margin="8,0,0,0" Click="DismissAlert_Click" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding TimeText}" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Recent activity" Style="{StaticResource SectionTitle}" Margin="0,22,0,8" />
             <Border Style="{StaticResource Card}" Padding="0">
                 <Grid>

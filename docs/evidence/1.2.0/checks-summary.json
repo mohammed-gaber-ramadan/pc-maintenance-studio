@@ -1,0 +1,13 @@
+﻿{
+    "Version":  "1.2.0",
+    "CheckedUtc":  "2026-12-08 13:22:03Z",
+    "PackageVerification":  "passed",
+    "UpgradeCheckFromPrevious":  "passed",
+    "PackagedSelfTest":  "passed",
+    "PackagedStartCheck":  "passed",
+    "Extra":  [
+                  "plans-en.json",
+                  "plans-ar.json"
+              ],
+    "CleanMachineCycle":  "not run here (needs Windows Sandbox or a clean VM: scripts\\sandbox\\run-in-windows-sandbox.ps1)"
+}

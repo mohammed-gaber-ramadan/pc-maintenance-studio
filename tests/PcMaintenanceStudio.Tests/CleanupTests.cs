@@ -138,6 +138,8 @@ public class CleanupTests
         Assert.Equal(64, report.BytesRecycled);
         Assert.Equal(0, report.BytesFreed);
         Assert.NotNull(item.Recovery);
+        // Put the fixture back so the test leaves nothing in the person's Recycle Bin (the fixture folder is then removed).
+        Assert.Equal(RestoreOutcome.Restored, RecycleBinRestore.Restore(f).Outcome);
     }
 
     [Fact]
