@@ -1,0 +1,61 @@
+{
+    "Version":  "1.2.0",
+    "Files":  [
+                  {
+                      "File":  "Licenses\\DOTNET-THIRD-PARTY-NOTICES.txt",
+                      "SHA256":  "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "LICENSE.txt",
+                      "SHA256":  "5f469e65a67b0c7adcc8bf96c0add9b5b57f78cdc71b89d98616f043713d9dde",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "START-HERE.txt",
+                      "SHA256":  "41c9ad20a71da8103078c81d4c8f939941886d92092de36b2f8fa5d7b7cd324f",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "Licenses\\README.txt",
+                      "SHA256":  "caa33ad2d154e3132090ce325e9231c314b84225dabf2eb4a5082c91e0034a1d",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "USER-GUIDE.txt",
+                      "SHA256":  "0abba933e39016f7328144fc7184325aa0d888dcd9bb7a5aeb6ea84423f900d6",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "Licenses\\DOTNET-LICENSE.txt",
+                      "SHA256":  "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "Licenses\\WINDOWSDESKTOP-LICENSE.txt",
+                      "SHA256":  "a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  },
+                  {
+                      "File":  "PCMaintenanceStudio.exe",
+                      "SHA256":  "0df52ac127a625c617afbbd32e0c8cf6950de9714768f41095960ed7062fa801",
+                      "ZipMatches":  true,
+                      "MsiMatches":  true
+                  }
+              ],
+    "ChecksumsMatch":  true,
+    "LicenseMatches":  true,
+    "ShippedLicense":  "MIT (ZIP, installed file and MSI dialog)",
+    "RuntimeNoticesUnchanged":  true,
+    "InstallerScope":  "perUser",
+    "ExeVersion":  "1.2.0.0",
+    "IceValidation":  "Not performed by this script",
+    "InstallCycle":  "Not performed by this script"
+}

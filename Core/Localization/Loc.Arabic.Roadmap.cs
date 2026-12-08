@@ -161,6 +161,84 @@ public static partial class Loc
         ["Folders smaller than 1 MB are not kept in snapshots; growth from below that size is approximate."] = "لا تُحفظ المجلدات الأصغر من 1 م.ب في اللقطات؛ الزيادة من أقل من هذا الحجم تقريبية.",
         ["At least one snapshot comes from a cancelled scan and is partial."] = "لقطة واحدة على الأقل من فحص أُلغي وهي جزئية.",
 
+        // ---------- Cleanup plans (1.2) ----------
+        ["Review the cleanup plan"] = "مراجعة خطة التنظيف",
+        ["These are the exact items that will be cleaned, why, how, and how to get them back. Untick anything you want to keep. Every item is checked again just before it is removed."] =
+            "هذه هي العناصر التي ستُنظَّف بالضبط، ولماذا، وكيف، وكيفية استعادتها. ألغِ تحديد ما تريد الاحتفاظ به. يُفحص كل عنصر مرة أخرى قبل إزالته مباشرة.",
+        ["Protected categories are cleaned by a separate administrator helper; Windows asks for permission once, and the helper checks every item again."] =
+            "تُنظَّف الفئات المحمية بواسطة مساعد منفصل بصلاحية المسؤول؛ يطلب Windows الإذن مرة واحدة، ويفحص المساعد كل عنصر مرة أخرى.",
+        ["Show:"] = "عرض:",
+        ["Which items to show"] = "العناصر المراد عرضها",
+        ["Include _all eligible"] = "تضمين كل المؤهل",
+        ["Include _none"] = "عدم تضمين أي عنصر",
+        ["Items in the plan"] = "العناصر في الخطة",
+        ["Include"] = "تضمين",
+        ["How"] = "الطريقة",
+        ["Cancel"] = "إلغاء",
+        ["I understand that items deleted permanently cannot be restored"] = "أفهم أن العناصر المحذوفة نهائيًا لا يمكن استعادتها",
+        ["All items in the plan"] = "كل العناصر في الخطة",
+        ["Items that will be cleaned"] = "العناصر التي ستُنظَّف",
+        ["Items that will be left alone"] = "العناصر التي ستُترك",
+        ["{0} in {1}, {2} in total."] = "{0} في {1}، بإجمالي {2}.",
+        ["Estimated space freed now: {0}. Moved to the Recycle Bin: {1} (freed only when the Recycle Bin is emptied)."] =
+            "المساحة المقدَّر تحريرها الآن: {0}. المنقول إلى سلة المحذوفات: {1} (تتحرر عند إفراغ السلة فقط).",
+        ["Recovery: items moved to the Recycle Bin can be restored from History or the Recycle Bin. Items deleted permanently cannot be restored."] =
+            "الاستعادة: يمكن استعادة العناصر المنقولة إلى سلة المحذوفات من السجل أو من السلة. العناصر المحذوفة نهائيًا لا يمكن استعادتها.",
+        ["Recovery: none. Items in this plan are deleted permanently and cannot be restored."] = "الاستعادة: غير ممكنة. عناصر هذه الخطة تُحذف نهائيًا ولا يمكن استعادتها.",
+        ["Recovery: every item goes to the Recycle Bin and can be restored from History or the Recycle Bin."] = "الاستعادة: يُنقل كل عنصر إلى سلة المحذوفات ويمكن استعادته من السجل أو من السلة.",
+        ["{0} found but not eligible now; they are listed with the reason and will not be touched."] = "{0} موجودة لكنها غير مؤهلة الآن؛ تُعرض مع السبب ولن تُمس.",
+        ["Every item found is eligible."] = "كل العناصر الموجودة مؤهلة.",
+        ["Delete {0} permanently…"] = "حذف {0} نهائيًا…",
+        ["Clean {0}"] = "تنظيف {0}",
+        ["{0} listed"] = "{0} معروضة",
+        ["Left alone: "] = "سيُترك: ",
+        ["Kept (unticked)"] = "محتفَظ به (غير محدد)",
+        ["Will be cleaned"] = "سيُنظَّف",
+        ["Checked again by the administrator helper when cleaning."] = "يفحصه مساعد المسؤول مرة أخرى عند التنظيف.",
+        ["Move to Recycle Bin"] = "نقل إلى سلة المحذوفات",
+        ["Delete permanently"] = "حذف نهائي",
+        ["Empty the Recycle Bin (permanent)"] = "إفراغ سلة المحذوفات (نهائي)",
+        ["Restore from History or the Recycle Bin"] = "الاستعادة من السجل أو من سلة المحذوفات",
+        ["None: deleted permanently"] = "غير ممكنة: حذف نهائي",
+        ["Preparing the cleanup plan… checking each item."] = "جارٍ إعداد خطة التنظيف… فحص كل عنصر.",
+        ["The plan could not be prepared: {0}"] = "تعذر إعداد الخطة: {0}",
+        ["Stopped · scan again to refresh"] = "توقف · افحص مرة أخرى للتحديث",
+        ["Measured change in free disk space: {0}{1} (other programs can also change it)."] = "التغير المقيس في المساحة المتاحة: {0}{1} (قد تغيّرها برامج أخرى أيضًا).",
+        ["Could not check the file: "] = "تعذر فحص الملف: ",
+        ["This plan was already run. Scan again to make a new plan."] = "تم تشغيل هذه الخطة من قبل. افحص مرة أخرى لإنشاء خطة جديدة.",
+        ["The cleanup stopped because of an error: "] = "توقف التنظيف بسبب خطأ: ",
+
+        // ---------- Interrupted runs (journal recovery) ----------
+        ["A cleanup was interrupted"] = "تمت مقاطعة عملية تنظيف",
+        ["Interrupted cleanup: {0}"] = "تنظيف مُقاطَع: {0}",
+        ["The cleanup started {0} was interrupted: {1:N0} items finished, {2:N0} were in progress and were checked again now, {3:N0} were not started."] =
+            "قوطع التنظيف الذي بدأ {0}: اكتمل {1:N0} عنصر، وكان {2:N0} قيد المعالجة وفُحصت الآن، ولم يبدأ {3:N0}.",
+        ["Nothing was repeated. Each item's real state is in History; scan again to clean what was not processed."] =
+            "لم يُكرَّر أي إجراء. الحالة الفعلية لكل عنصر في السجل؛ افحص مرة أخرى لتنظيف ما لم يُعالَج.",
+        ["The app stopped before this cleanup finished. Nothing was repeated; scan again to clean what was not processed."] =
+            "توقف التطبيق قبل انتهاء هذا التنظيف. لم يُكرَّر أي إجراء؛ افحص مرة أخرى لتنظيف ما لم يُعالَج.",
+        ["Not removed: the app stopped before this item was finished. It was not retried."] = "لم يُحذف: توقف التطبيق قبل إنهاء هذا العنصر. لم تُعد المحاولة.",
+        ["Confirmed in the Recycle Bin after the interruption."] = "تأكد وجوده في سلة المحذوفات بعد المقاطعة.",
+        ["No longer present, but its removal could not be confirmed after the interruption; not counted as freed."] =
+            "لم يعد موجودًا، لكن تعذر تأكيد إزالته بعد المقاطعة؛ لم يُحسب ضمن المساحة المحررة.",
+        ["The app stopped while emptying the Recycle Bin; check the Recycle Bin. Nothing was repeated."] = "توقف التطبيق أثناء إفراغ سلة المحذوفات؛ تحقق من السلة. لم يُكرَّر أي إجراء.",
+
+        // ---------- Restore from History (1.2) ----------
+        ["Restore selected _file"] = "استعادة الملف المحدد",
+        ["Restore all recycled _items…"] = "استعادة كل العناصر المعاد تدويرها…",
+        ["Puts the selected file back from the Recycle Bin to where it was"] = "يعيد الملف المحدد من سلة المحذوفات إلى مكانه",
+        ["Puts every item of this entry that is still in the Recycle Bin back where it was; nothing is overwritten"] = "يعيد كل عنصر من هذا الإدخال ما زال في سلة المحذوفات إلى مكانه؛ دون استبدال أي شيء",
+        ["Put {0} back from the Recycle Bin to where they were?"] = "إعادة {0} من سلة المحذوفات إلى أماكنها؟",
+        ["Items no longer in the Recycle Bin, or whose original place is now taken, are left as they are; nothing is overwritten."] =
+            "العناصر التي لم تعد في سلة المحذوفات، أو التي شُغل مكانها الأصلي، تُترك كما هي؛ لا يُستبدل أي شيء.",
+        ["Restore from the Recycle Bin"] = "الاستعادة من سلة المحذوفات",
+        ["Restore from the Recycle Bin: {0}"] = "الاستعادة من سلة المحذوفات: {0}",
+        ["Restoring from the Recycle Bin…"] = "جارٍ الاستعادة من سلة المحذوفات…",
+        ["{0} restored, {1} left as they are."] = "تمت استعادة {0}، وتُرك {1} كما هي.",
+        ["Details for each item are in the new History entry."] = "تفاصيل كل عنصر في إدخال السجل الجديد.",
+        ["Files and folders marked \"Moved to Recycle Bin\" can be put back with Restore until the Recycle Bin is emptied."] =
+            "يمكن إعادة الملفات والمجلدات الموسومة «نُقل إلى سلة المحذوفات» باستخدام «استعادة» حتى تُفرغ السلة.",
+
         // ---------- Recycle Bin restore ----------
         ["Restored to its original location."] = "تمت الاستعادة إلى موقعه الأصلي.",
         ["Not found in the Recycle Bin; it may have been restored already or the Recycle Bin was emptied."] = "غير موجود في سلة المحذوفات؛ ربما استُعيد بالفعل أو أُفرغت السلة.",

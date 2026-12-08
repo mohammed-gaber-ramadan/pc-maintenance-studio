@@ -22,6 +22,7 @@ internal static class Scenarios
     public static Task<int> Run(Application app, string scenario, string output, string language, string[] rest) => scenario switch
     {
         "storage" => Storage(app, output, language, rest.ElementAtOrDefault(0) ?? @"C:\"),
+        "plans" => Plans(app, output, language),
         _ => throw new ArgumentException("Unknown scenario: " + scenario),
     };
 
@@ -97,12 +98,152 @@ internal static class Scenarios
         return ok ? 0 : 1;
     }
 
+    /// <summary>
+    /// Disposable fixture only: the plan review window (eligibility, unticking, permanent acknowledgement), a journaled run,
+    /// restoring the recycled files from History, and recovery of an interrupted run when the window opens.
+    /// </summary>
+    private static async Task<int> Plans(Application app, string output, string language)
+    {
+        AppPaths.DataRoot = Path.Combine(output, "data-" + language);
+        PcMaintenanceStudio.Ui.Dialog.AutoAnswer = _ => true;
+        var checks = new List<object>();
+        bool ok = true;
+        void Check(string name, bool passed, string detail) { checks.Add(new { name, passed, detail }); ok &= passed; }
+        var fixture = Path.Combine(output, "fixture-" + language);
+        Directory.CreateDirectory(fixture);
+        var files = Enumerable.Range(1, 4).Select(i =>
+        {
+            var p = Path.Combine(fixture, $"disposable-{i}.tmp");
+            File.WriteAllBytes(p, new byte[2048 * i]);
+            File.SetLastWriteTimeUtc(p, DateTime.UtcNow.AddDays(-3));
+            return p;
+        }).ToList();
+        var readOnly = files[3];
+        var category = new PcMaintenanceStudio.Core.Cleanup.CleanupCategory { Id = "ui-fixture", Name = "Your temporary files", Group = "Windows", Description = "Disposable UI check files.", Roots = new[] { fixture } };
+        MainWindow? main = null;
+        try
+        {
+            var scan = PcMaintenanceStudio.Core.Cleanup.CleanupScanner.Scan(category, CancellationToken.None);
+            File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+
+            // 1. Review window, Recycle Bin plan.
+            var plan = PcMaintenanceStudio.Core.Plans.PlanBuilder.Build(new[] { scan }, PcMaintenanceStudio.Core.Cleanup.CleanupMethod.RecycleBin);
+            var review = new PlanReviewWindow(plan) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = -16000, Width = 1080, Height = 720 };
+            bool? dialogResult = null;
+            review.ContentRendered += async (_, _) =>
+            {
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var grid = (DataGrid)review.FindName("ItemsGrid");
+                var rows = grid.Items.Cast<PlanRow>().ToList();
+                Check("Plan lists every item with status", rows.Count == 4 && rows.Count(r => !r.Eligible) == 1, $"{rows.Count} rows, {rows.Count(r => !r.Eligible)} not eligible");
+                Check("Not-eligible item is not included and says why", rows.Single(r => !r.Eligible) is { Included: false } bad && bad.StatusText.Length > 0,
+                    rows.Single(r => !r.Eligible).StatusText);
+                var confirm = (Button)review.FindName("ConfirmButton");
+                Check("Recycle Bin plan can be confirmed without the permanent acknowledgement", confirm.IsEnabled, $"{confirm.Content}");
+                rows.Single(r => r.Item.Path == files[1]).Included = false;          // keep one file
+                typeof(PlanReviewWindow).GetMethod("UpdateSummary", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(review, null);
+                var summary = ((TextBlock)review.FindName("SummaryLine")).Text;
+                Check("Unticking updates the totals", summary.Contains("2"), summary);
+                review.UpdateLayout();
+                Capture(review, Path.Combine(output, $"plan-review-{language}.png"));
+                confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
+            dialogResult = review.ShowDialog();
+            Check("Confirm closes the review as confirmed", dialogResult == true && review.Confirmed, $"{dialogResult}");
+
+            // 2. Permanent plan requires the acknowledgement.
+            var permanent = PcMaintenanceStudio.Core.Plans.PlanBuilder.Build(new[] { scan }, PcMaintenanceStudio.Core.Cleanup.CleanupMethod.Permanent);
+            var review2 = new PlanReviewWindow(permanent) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = -16000 };
+            review2.ContentRendered += async (_, _) =>
+            {
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                var confirm = (Button)review2.FindName("ConfirmButton");
+                var ack = (CheckBox)review2.FindName("PermanentAck");
+                bool before = confirm.IsEnabled;
+                ack.IsChecked = true;
+                bool after = confirm.IsEnabled;
+                Check("Permanent plan needs the acknowledgement first", ack.Visibility == Visibility.Visible && !before && after, $"before={before}, after={after}");
+                review2.UpdateLayout();
+                Capture(review2, Path.Combine(output, $"plan-review-permanent-{language}.png"));
+                ((Button)review2.FindName("CancelPlanButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
+            Check("Cancel closes without confirming", review2.ShowDialog() != true && !review2.Confirmed, "");
+
+            // 3. Run the confirmed Recycle Bin plan.
+            var report = await PcMaintenanceStudio.Core.Plans.PlanExecutor.ExecuteAsync(plan, "UI check", (_, _) => Task.FromResult<OperationReport?>(null), null, CancellationToken.None);
+            Check("Only included eligible items were moved to the Recycle Bin",
+                !File.Exists(files[0]) && File.Exists(files[1]) && !File.Exists(files[2]) && File.Exists(readOnly) && report.BytesRecycled == 2048 + 6144 && report.BytesFreed == 0,
+                report.Summarize());
+            HistoryStore.Add(HistoryEntry.From("Cleanup", "Disk cleanup: UI check", report));
+
+            // 4. Restore them from History.
+            main = OpenMain(app);
+            main.Navigate("history");
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var history = Field<HistoryView>(main, "_history");
+            var restoreAll = (Button)history.FindName("RestoreAllButton");
+            Check("Restore button offered for the entry", restoreAll.Visibility == Visibility.Visible && restoreAll.IsEnabled, "");
+            restoreAll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < deadline && !(File.Exists(files[0]) && File.Exists(files[2]))) await Task.Delay(100);
+            await Task.Delay(300);
+            Check("Recycled files restored byte-for-byte to their places", File.Exists(files[0]) && new FileInfo(files[0]).Length == 2048 && File.Exists(files[2]) && new FileInfo(files[2]).Length == 6144, "");
+            var restoreEntry = HistoryStore.Load().FirstOrDefault(e => e.Kind == "Restore");
+            Check("Restore recorded in History", restoreEntry != null && restoreEntry.Items.Count(i => i.Outcome == Outcome.Restored) == 2, restoreEntry?.Summary ?? "none");
+            main.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"history-restore-{language}.png"));
+            main.Close();
+
+            // 5. An interrupted run is reported when the window opens, and nothing is repeated.
+            File.SetAttributes(readOnly, FileAttributes.Normal);
+            var scan2 = PcMaintenanceStudio.Core.Cleanup.CleanupScanner.Scan(category, CancellationToken.None);
+            var plan2 = PcMaintenanceStudio.Core.Plans.PlanBuilder.Build(new[] { scan2 }, PcMaintenanceStudio.Core.Cleanup.CleanupMethod.Permanent);
+            var journal = PcMaintenanceStudio.Core.Plans.OperationJournal.Start(plan2, "Disk cleanup: interrupted UI check");
+            journal.Intent(new[] { files[0] });
+            File.Delete(files[0]);
+            journal.Outcome(new ItemResult { Location = files[0], Outcome = Outcome.Deleted, Bytes = 2048 });
+            journal.Intent(new[] { files[1] });
+            journal.Dispose();                                             // stop here, as a crash would
+            main = OpenMain(app);
+            deadline = DateTime.UtcNow.AddSeconds(15);
+            while (DateTime.UtcNow < deadline && !HistoryStore.Load().Any(e => e.Title.Contains("UI check") && e.Title != "Disk cleanup: UI check" && e.Kind == "Cleanup")) await Task.Delay(100);
+            var interrupted = HistoryStore.Load().FirstOrDefault(e => e.Kind == "Cleanup" && e.Items.Any(i => i.Detail.Contains("not retried")));
+            Check("Interrupted run reported in History with true outcomes", interrupted != null && interrupted.Items.Any(i => i.Outcome == Outcome.Deleted) && File.Exists(files[1]) && File.Exists(files[2]),
+                interrupted?.Summary ?? "none");
+            Check("Person told about it", PcMaintenanceStudio.Ui.Dialog.Shown.Any(s => s.Contains("1") && s.Length > 40), string.Join(" | ", PcMaintenanceStudio.Ui.Dialog.Shown));
+            main.Navigate("history");
+            main.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"interrupted-history-{language}.png"));
+            Check("Nothing left to recover on the next start", PcMaintenanceStudio.Core.Plans.JournalRecovery.Recover().Count == 0, "");
+        }
+        catch (Exception ex) { Check("No unexpected error", false, ex.ToString()); }
+        finally
+        {
+            main?.Close();
+            try { File.SetAttributes(readOnly, FileAttributes.Normal); } catch { }
+            PcMaintenanceStudio.Ui.Dialog.AutoAnswer = null;
+            File.WriteAllText(Path.Combine(output, $"plans-{language}.json"), JsonSerializer.Serialize(new { language, passed = ok, checks }, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        Console.WriteLine(ok ? "PASS: plan review, journaled run, History restore and interrupted-run recovery." : "FAIL: see plans json.");
+        return ok ? 0 : 1;
+    }
+
     private static void Capture(FrameworkElement view, string file)
     {
         var dpi = VisualTreeHelper.GetDpi(view);
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(view.ActualWidth * dpi.DpiScaleX),
             (int)Math.Ceiling(view.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-        bitmap.Render(view);
+        // Draw through a brush so the element's own margin doesn't shift (and crop) the picture.
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            var bg = (view as Control)?.Background ?? (Window.GetWindow(view)?.Background) ?? Brushes.White;
+            dc.DrawRectangle(bg, null, new Rect(0, 0, view.ActualWidth, view.ActualHeight));
+            dc.DrawRectangle(new VisualBrush(view), null, new Rect(0, 0, view.ActualWidth, view.ActualHeight));
+        }
+        bitmap.Render(dv);
         BitmapSource picture = view.FlowDirection == FlowDirection.RightToLeft ? new TransformedBitmap(bitmap, new ScaleTransform(-1, 1)) : bitmap;
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(picture));

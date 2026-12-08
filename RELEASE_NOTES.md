@@ -1,5 +1,15 @@
 # PC Maintenance Studio - Release notes
 
+## 1.2.0 - Maintenance Plans and Recovery (2026-12-08, unsigned candidate)
+
+- **Reviewable cleanup plans**: *Clean selected…* now opens a plan listing every exact item with its size, how it will be removed (Recycle Bin, permanent, or emptying the Recycle Bin) and how to get it back, plus estimates of space freed now vs. moved to the Recycle Bin. Items that changed since the scan, are read-only, system, protected or behind a link are listed with the reason and never touched. Individual items can be unticked. A permanent plan requires ticking an explicit acknowledgement.
+- **Exact execution**: only included, eligible items run; each is revalidated immediately before acting with the existing safety rules (the elevated helper revalidates protected categories itself). A plan can run only once.
+- **Durable journal**: every intent is flushed to disk before acting and every outcome after it (`%LOCALAPPDATA%\PC Maintenance Studio\Journal`). If the app, the PC or the helper stops mid-run, the next start reports each item's true state (finished as recorded; in progress → still there, confirmed in the Recycle Bin, or gone but not counted as freed; not started) in History and tells you. Nothing is repeated or resumed.
+- **Distinct outcomes**: results and History keep Recycle Bin transfers (recoverable, not yet freed), permanent deletions (freed), skipped and failed items apart, and show the measured change in free disk space.
+- **Restore from History**: *Restore selected file* and *Restore all recycled items…* put recycled files back where they were (never overwriting), recorded as a new History entry with a *Restored* outcome. Registry restores now also show *Restored*.
+- The built-in self-test adds an interrupted-run check; English and Arabic text, help and user guide updated.
+- Leftover removal after an uninstall keeps its existing review flow (unticked by default, registry backups) and is not yet journaled.
+
 ## 1.1.0 - Storage Intelligence (2026-12-08, unsigned candidate)
 
 - **New Storage section** (Ctrl+2; the other sections moved one number down): read-only scan of any fixed or removable drive or a chosen folder, with preliminary results as folders finish, Cancel that keeps the partial result, and a responsive window throughout.

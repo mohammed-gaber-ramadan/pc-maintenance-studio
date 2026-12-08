@@ -31,7 +31,51 @@ public static class SelfTest
         Try(result, "Recycle Bin removal and restore of a disposable file", () => RecycleAndRestore(tag));
         Try(result, "Registry backup, removal and restore of a disposable key", () => RegistryRoundTrip(tag));
         Try(result, "Junctions are never followed by a scan", () => JunctionNotFollowed(tag));
+        Try(result, "An interrupted cleanup is reported without repeating anything", () => InterruptedRunRecovered(tag));
         return result;
+    }
+
+    private static string InterruptedRunRecovered(string tag)
+    {
+        var dir = FixtureFolder(tag + "-plan");
+        var data = FixtureFolder(tag + "-data");
+        var oldData = AppPaths.DataRoot;
+        AppPaths.DataRoot = data;   // journals of this check stay in its own temporary folder
+        try
+        {
+            var files = Enumerable.Range(1, 3).Select(i =>
+            {
+                var p = Path.Combine(dir, $"f{i}.bin");
+                File.WriteAllBytes(p, new byte[1024 * i]);
+                File.SetLastWriteTimeUtc(p, DateTime.UtcNow.AddDays(-3));
+                return p;
+            }).ToList();
+            var category = new CleanupCategory { Id = "selftest-plan", Name = "Self-test", Group = "Self-test", Description = "", Roots = new[] { dir } };
+            var plan = Plans.PlanBuilder.Build(new[] { CleanupScanner.Scan(category, CancellationToken.None) }, CleanupMethod.Permanent);
+            if (plan.ToExecute.Count() != 3) throw new InvalidOperationException("The plan did not include the three fixture files.");
+            using (var journal = Plans.OperationJournal.Start(plan, "self-test"))
+            {
+                journal.Intent(new[] { files[0] });
+                File.Delete(files[0]);
+                journal.Outcome(new ItemResult { Location = files[0], Outcome = Outcome.Deleted, Bytes = 1024 });
+                journal.Intent(new[] { files[1] });
+                // The process "stops" here: no outcome for f2, f3 never started, no end line.
+            }
+            var session = Plans.JournalRecovery.Recover().SingleOrDefault() ?? throw new InvalidOperationException("The interrupted run was not found.");
+            if (!File.Exists(files[1]) || !File.Exists(files[2])) throw new InvalidOperationException("Recovery removed a file.");
+            if (session.Confirmed != 1 || session.Unfinished != 1 || session.NeverStarted != 1) throw new InvalidOperationException("Recovery counted the items wrongly.");
+            if (session.Report.BytesFreed != 1024) throw new InvalidOperationException("Recovery misreported the space freed.");
+            if (Plans.JournalRecovery.Recover().Count != 0) throw new InvalidOperationException("The same run was reported twice.");
+            try { Plans.OperationJournal.Start(plan, "again").Dispose(); throw new InvalidOperationException("The plan could be run a second time."); }
+            catch (InvalidOperationException ex) when (ex.Message.StartsWith("This plan was already run", StringComparison.Ordinal)) { }
+            return "1 finished, 1 in progress (left in place), 1 not started; nothing repeated, the plan can't run again.";
+        }
+        finally
+        {
+            AppPaths.DataRoot = oldData;
+            TryDeleteFolder(dir);
+            TryDeleteFolder(data);
+        }
     }
 
     public static int RunToFile(string version, string resultFile)

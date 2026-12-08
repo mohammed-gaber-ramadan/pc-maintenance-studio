@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using PcMaintenanceStudio.Core;
 using PcMaintenanceStudio.Core.Cleanup;
+using PcMaintenanceStudio.Core.Plans;
 using PcMaintenanceStudio.Ui;
 
 namespace PcMaintenanceStudio.Views;
@@ -250,106 +251,37 @@ public partial class CleanupView : UserControl
         }
     }
 
+    private long? _lastFreeChange;
+
+    /// <summary>Free space on all fixed drives, to report the real change after a cleanup.</summary>
+    private static long FreeSpace()
+    {
+        long sum = 0;
+        foreach (var d in DriveInfo.GetDrives())
+            try { if (d.IsReady && d.DriveType == DriveType.Fixed) sum += d.TotalFreeSpace; } catch { }
+        return sum;
+    }
+
     private async void CleanButton_Click(object sender, RoutedEventArgs e)
     {
         var selected = _rows.Where(r => r.IsSelected && r.Scan != null && r.Scan.ItemCount > 0).ToList();
         if (selected.Count == 0) return;
         var method = PermanentOption.IsChecked == true ? CleanupMethod.Permanent : CleanupMethod.RecycleBin;
-        bool isAdmin = AppPaths.IsAdministrator();
 
-        var sb = new StringBuilder();
-        sb.AppendLine(Loc.F("Clean {0}, {1} in total:", Format.Count(selected.Count, "category", "categories"),
-            Format.Bytes(selected.Sum(r => r.Scan!.TotalBytes))));
-        sb.AppendLine();
-        foreach (var r in selected)
-        {
-            var how = Loc.T(r.Category.AlwaysPermanent ? "PERMANENT" : method == CleanupMethod.Permanent ? "permanent" : "to Recycle Bin");
-            sb.AppendLine($"•  {r.Name} — {Format.Bytes(r.Scan!.TotalBytes)} ({how})");
-        }
-        sb.AppendLine();
-        if (selected.Any(r => !r.Category.AlwaysPermanent))
-            sb.AppendLine(Loc.T(method == CleanupMethod.Permanent
-                ? "Files will be DELETED PERMANENTLY and cannot be restored."
-                : "Files will be moved to the Recycle Bin. You can restore them from there; the space is freed when the Recycle Bin is emptied."));
-        if (selected.Any(r => r.Category.IsRecycleBin))
-            sb.AppendLine().AppendLine(Loc.T("Emptying the Recycle Bin PERMANENTLY DELETES everything in it. This cannot be undone."));
-        if (!isAdmin && selected.Any(r => r.Category.RequiresAdmin))
-            sb.AppendLine().AppendLine(Loc.T("Some categories need administrator permission. Windows will ask you once."));
-        sb.AppendLine().AppendLine(Loc.T("Files in use, changed since the scan, or reached through links will be skipped."));
-
-        bool permanentAny = method == CleanupMethod.Permanent || selected.Any(r => r.Category.AlwaysPermanent);
-        if (!Dialog.Confirm(this, sb.ToString(), Loc.T(permanentAny ? "Confirm permanent deletion" : "Confirm cleanup"), permanentAny))
-        {
-            MainWindow.Shell?.SetStatus(Loc.T("Cleanup not started. Nothing was changed."));
-            return;
-        }
-
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-        SetBusy(true, Loc.T("Cleaning…"));
-        var report = new OperationReport();
-        var adminParts = new List<CleanupPart>();
+        // 1. Build the plan: every item checked (read-only) for eligibility.
+        SetBusy(true, Loc.T("Preparing the cleanup plan… checking each item."));
+        CancelButton.IsEnabled = false;
+        Progress.IsIndeterminate = true;
+        MaintenancePlan plan;
         try
         {
-            int total = selected.Sum(r => Math.Max(1, r.Scan!.Files.Count));
-            int before = 0;
-            foreach (var row in selected)
-            {
-                if (ct.IsCancellationRequested)
-                {
-                    report.Cancelled = true;
-                    report.NotProcessed += row.Scan!.ItemCount;
-                    row.State = "Not cleaned (cancelled)";
-                    continue;
-                }
-                if (row.Category.RequiresAdmin && !isAdmin)
-                {
-                    adminParts.Add(new CleanupPart { CategoryId = row.Category.Id, Files = row.Scan!.Files.ToList() });
-                    continue;
-                }
-                int offset = before;
-                var progress = new Progress<CleanupProgress>(p =>
-                {
-                    Progress.Value = (offset + p.Done) * 100.0 / total;
-                    ProgressText.Text = p.Current.Length > 0 ? $"{row.Name}: {p.Current}" : row.Name;
-                });
-                var scan = row.Scan!;
-                var part = await StaTask.Run(() => CleanupExecutor.Clean(scan, method, progress, ct));
-                report.Merge(part);
-                row.State = "Cleaned · scan again to refresh";
-                row.Scan = null;
-                before += Math.Max(1, scan.Files.Count);
-            }
-
-            if (adminParts.Count > 0 && !ct.IsCancellationRequested)
-            {
-                Progress.IsIndeterminate = true;
-                ProgressText.Text = Loc.T("Waiting for administrator permission and cleaning protected locations…");
-                var job = new ElevatedJob { Kind = "cleanup", Method = method, Cleanups = adminParts };
-                var elevated = await Elevation.RunAsync(job, ct);
-                if (elevated == null)
-                {
-                    foreach (var p in adminParts)
-                        report.Add(ItemResult.Skip(_rows.First(r => r.Category.Id == p.CategoryId).Category.Name,
-                            $"Administrator permission was declined; {p.Files.Count:N0} files were not touched."));
-                }
-                else report.Merge(elevated);
-                foreach (var p in adminParts)
-                {
-                    var row = _rows.First(r => r.Category.Id == p.CategoryId);
-                    row.State = elevated == null ? "Not cleaned (permission declined)" : "Cleaned · scan again to refresh";
-                    if (elevated != null) row.Scan = null;
-                }
-            }
-            else if (adminParts.Count > 0)
-            {
-                report.Cancelled = true;
-                report.NotProcessed += adminParts.Sum(p => p.Files.Count);
-            }
+            var scans = selected.Select(r => r.Scan!).ToList();
+            plan = await Task.Run(() => PlanBuilder.Build(scans, method));
         }
         catch (Exception ex)
         {
-            report.Notes.Add(Loc.F("The cleanup stopped because of an error: {0}", ex.Message));
+            MainWindow.Shell?.SetStatus(Loc.F("The plan could not be prepared: {0}", ex.Message));
+            return;
         }
         finally
         {
@@ -357,9 +289,54 @@ public partial class CleanupView : UserControl
             SetBusy(false, "");
         }
 
-        ShowReport(report);
+        // 2. Review and confirm.
+        var review = new PlanReviewWindow(plan) { Owner = Window.GetWindow(this) };
+        if (review.ShowDialog() != true || !plan.ToExecute.Any())
+        {
+            MainWindow.Shell?.SetStatus(Loc.T("Cleanup not started. Nothing was changed."));
+            return;
+        }
+
+        // 3. Run it once, journaled, revalidating every item.
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        SetBusy(true, Loc.T("Cleaning…"));
         var title = Loc.F("Disk cleanup: {0}", string.Join(Loc.IsArabic ? "، " : ", ", selected.Select(r => r.Name)));
-        HistoryStore.Add(HistoryEntry.From("Cleanup", title.Length > 120 ? title[..117] + "…" : title, report));
+        if (title.Length > 120) title = title[..117] + "…";
+        int total = Math.Max(1, plan.ToExecute.Count());
+        var done = new Dictionary<string, int>();
+        long freeBefore = FreeSpace();
+        OperationReport report;
+        try
+        {
+            report = await PlanExecutor.ExecuteAsync(plan, title, Elevation.RunAsync, (category, p) => Dispatcher.BeginInvoke(() =>
+            {
+                done[category] = p.Done;
+                Progress.Value = done.Values.Sum() * 100.0 / total;
+                ProgressText.Text = p.Current.Length > 0 ? $"{Loc.T(category)}: {p.Current}" : Loc.T(category);
+            }), ct);
+        }
+        catch (Exception ex)
+        {
+            report = new OperationReport();
+            report.Notes.Add(Loc.F("The cleanup stopped because of an error: {0}", ex.Message));
+        }
+        finally
+        {
+            Progress.IsIndeterminate = false;
+            SetBusy(false, "");
+        }
+        _lastFreeChange = FreeSpace() - freeBefore;
+
+        foreach (var row in selected)
+        {
+            bool declined = report.Items.Any(i => i.Location == row.Category.Name && i.Detail.Contains("declined", StringComparison.Ordinal));
+            row.State = declined ? "Not cleaned (permission declined)" : report.Cancelled ? "Stopped · scan again to refresh" : "Cleaned · scan again to refresh";
+            row.Scan = null;
+        }
+
+        ShowReport(report);
+        HistoryStore.Add(HistoryEntry.From("Cleanup", title, report));
         MainWindow.Shell?.HistoryChanged();
         MainWindow.Shell?.SetStatus(Loc.F("Cleanup finished: {0}", report.Summarize()));
     }
@@ -383,6 +360,9 @@ public partial class CleanupView : UserControl
         var notes = report.Notes.Select(Loc.T).ToList();
         if (report.EmptyFoldersRemoved > 0) notes.Add(Loc.F("Removed {0} left behind.", Format.Count(report.EmptyFoldersRemoved, "empty folder")));
         if (report.BytesRecycled > 0) notes.Add(Loc.T("Recycled files still use space until the Recycle Bin is emptied; restore them from the Recycle Bin if needed."));
+        if (_lastFreeChange is long change)
+            notes.Add(Loc.F("Measured change in free disk space: {0}{1} (other programs can also change it).", change >= 0 ? "+" : "−", Format.Bytes(Math.Abs(change))));
+        _lastFreeChange = null;
         if (report.Skipped + report.Failed > 0) notes.Add(Loc.T("Items left are listed below. Choose How to remove… for specific steps and to check which apps or services are using a locked file."));
         ResultNotes.Text = string.Join("  ", notes);
         ResultNotes.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

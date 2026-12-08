@@ -96,6 +96,6 @@ public class RecoveryTests
     {
         var result = SelfTest.Run("test");
         Assert.All(result.Steps, s => Assert.True(s.Passed, s.Name + ": " + s.Detail));
-        Assert.Equal(3, result.Steps.Count);
+        Assert.Equal(4, result.Steps.Count);
     }
 }

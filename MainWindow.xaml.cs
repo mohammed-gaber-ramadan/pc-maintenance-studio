@@ -70,7 +70,34 @@ public partial class MainWindow : Window
         }
 
         PreviewKeyDown += OnPreviewKeyDown;
+        Loaded += async (_, _) => await RecoverInterruptedAsync();
         Nav.SelectedIndex = 0;
+    }
+
+    /// <summary>
+    /// Reports cleanups that stopped before finishing (the app closed, crashed or Windows restarted) as History entries.
+    /// Recovery never repeats or continues a removal.
+    /// </summary>
+    public async Task RecoverInterruptedAsync()
+    {
+        List<Core.Plans.InterruptedSession> sessions;
+        try { sessions = await Task.Run(() => Core.Plans.JournalRecovery.Recover()); }
+        catch { return; }
+        if (sessions.Count == 0) return;
+        var lines = new List<string>();
+        foreach (var s in sessions)
+        {
+            var entry = HistoryEntry.From("Cleanup", Loc.F("Interrupted cleanup: {0}", s.Header.Title), s.Report);
+            entry.Time = s.Header.StartedUtc.ToLocalTime();
+            HistoryStore.Add(entry);
+            lines.Add(Loc.F("The cleanup started {0} was interrupted: {1:N0} items finished, {2:N0} were in progress and were checked again now, {3:N0} were not started.",
+                entry.Time.ToString("g"), s.Confirmed, s.Unfinished, s.NeverStarted));
+        }
+        HistoryChanged();
+        SetStatus(lines[0]);
+        if (_screenshotPath == null)
+            Dialog.Info(this, string.Join("\n\n", lines) + "\n\n" + Loc.T("Nothing was repeated. Each item's real state is in History; scan again to clean what was not processed."),
+                Loc.T("A cleanup was interrupted"), MessageBoxImage.Warning);
     }
 
     public void Navigate(string page)

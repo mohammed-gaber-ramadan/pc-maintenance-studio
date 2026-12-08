@@ -57,9 +57,18 @@ never downloads cloud (OneDrive) files to measure them.
 3. Choose how files are removed:
    - **Moving to Recycle Bin (recoverable)** – the default. Space is freed when you empty the bin.
    - **Deleting permanently** – frees space immediately; cannot be undone.
-4. Choose **Clean selected…** and read the confirmation. Permanent operations are labelled.
-   Categories marked *Needs administrator permission* make Windows ask once.
-5. Results show exactly what was freed, what went to the Recycle Bin, and every item that was
+4. Choose **Clean selected…**. A **cleanup plan** opens with every exact item: its location, size,
+   how it will be removed, and how to get it back. The top shows how much space is freed now and how
+   much only moves to the Recycle Bin. Items that changed since the scan, are read-only, protected or
+   behind a link are listed with the reason and left alone. Untick anything you want to keep; *Show*
+   filters the list. A plan that deletes permanently asks you to tick *I understand that items deleted
+   permanently cannot be restored* first. Categories marked *Needs administrator permission* make
+   Windows ask once; the administrator helper checks every item again.
+   The plan runs once. Each item is checked again right before it is removed, and every step is
+   recorded. If the app or Windows stops in the middle, the next start reports what really happened
+   to each item (finished, still there, in the Recycle Bin, or not started) and repeats nothing.
+5. Results show exactly what was freed, what went to the Recycle Bin (recoverable, and not freed until
+   the Recycle Bin is emptied), the measured change in free disk space, and every item that was
    skipped or failed with the reason (in use, changed since the scan, read-only, permission, link).
    Tick *Show removed items too* to see everything.
 6. For an item left behind, choose **How to remove…** in the **Next step** column.
@@ -95,7 +104,11 @@ never downloads cloud (OneDrive) files to measure them.
 
 History lists every cleanup, uninstall and leftover removal.
 
-- Items marked *Moved to Recycle Bin* – choose **Open Recycle Bin** and restore them there.
+- Items marked *Moved to Recycle Bin* – select one and choose **Restore selected file**, or choose
+  **Restore all recycled items…**. They go back to where they were; nothing is overwritten, and items
+  no longer in the Recycle Bin are listed as left alone. The restore is recorded as a new History entry.
+  **Open Recycle Bin** is still there for anything else.
+- *Interrupted cleanup* entries list each item's real state after the app or Windows stopped mid-way.
 - Registry keys marked *Backed up, then removed* – select the row and choose **Restore selected registry key…**.
   **Open backup folder** shows the `.reg` files (in `%LOCALAPPDATA%\PC Maintenance Studio\Backups`).
 - *Deleted permanently* items cannot be restored.

@@ -1,3 +1,5 @@
+using PcMaintenanceStudio.Core.Plans;
+
 namespace PcMaintenanceStudio.Core.Cleanup;
 
 public readonly record struct CleanupProgress(int Done, int Total, string Current);
@@ -11,12 +13,12 @@ public static class CleanupExecutor
 {
     private const int BatchSize = 64;
 
-    public static OperationReport Clean(CategoryScan scan, CleanupMethod method, IProgress<CleanupProgress>? progress, CancellationToken ct)
+    public static OperationReport Clean(CategoryScan scan, CleanupMethod method, IProgress<CleanupProgress>? progress, CancellationToken ct, ICleanupJournal? journal = null)
     {
         var category = scan.Category;
         var report = new OperationReport();
 
-        if (category.IsRecycleBin) return EmptyRecycleBin(ct);
+        if (category.IsRecycleBin) return EmptyRecycleBin(ct, journal);
         if (category.AlwaysPermanent) method = CleanupMethod.Permanent;
 
         var batch = new List<(ScannedFile File, string Canon)>();
@@ -35,20 +37,23 @@ public static class CleanupExecutor
             if (i % 25 == 0) progress?.Report(new CleanupProgress(i, total, f.Path));
 
             var item = Prepare(f, category, out var canon);
-            if (item != null) { report.Add(item); continue; }
+            if (item != null) { report.Add(item); journal?.Outcome(item); continue; }
 
             if (method == CleanupMethod.Permanent)
             {
-                report.Add(DeletePermanently(canon, f.Size));
+                journal?.Intent(new[] { canon });
+                var deleted = DeletePermanently(canon, f.Size);
+                report.Add(deleted);
+                journal?.Outcome(deleted);
                 if (report.Items[^1].Outcome == Outcome.Deleted) touchedDirs.Add(Path.GetDirectoryName(canon)!);
             }
             else
             {
                 batch.Add((f, canon));
-                if (batch.Count >= BatchSize) FlushRecycle(batch, report, touchedDirs);
+                if (batch.Count >= BatchSize) FlushRecycle(batch, report, touchedDirs, journal);
             }
         }
-        FlushRecycle(batch, report, touchedDirs);
+        FlushRecycle(batch, report, touchedDirs, journal);
         int removedDirs = RemoveEmptyDirectories(touchedDirs, category.Roots);
         report.EmptyFoldersRemoved += removedDirs;
         progress?.Report(new CleanupProgress(total, total, ""));
@@ -115,9 +120,10 @@ public static class CleanupExecutor
         catch (Exception ex) { return ItemResult.Fail(path, ex.Message, size); }
     }
 
-    private static void FlushRecycle(List<(ScannedFile File, string Canon)> batch, OperationReport report, HashSet<string> touchedDirs)
+    private static void FlushRecycle(List<(ScannedFile File, string Canon)> batch, OperationReport report, HashSet<string> touchedDirs, ICleanupJournal? journal)
     {
         if (batch.Count == 0) return;
+        journal?.Intent(batch.Select(b => b.Canon).ToList());
         RecycleBin.Send(batch.Select(b => b.Canon));
         foreach (var (file, canon) in batch)
         {
@@ -136,6 +142,7 @@ public static class CleanupExecutor
             {
                 report.Add(ItemResult.Fail(canon, $"Windows could not move it to the Recycle Bin (code 0x{code:X}).", file.Size));
             }
+            journal?.Outcome(report.Items[^1]);
         }
         batch.Clear();
     }
@@ -170,7 +177,7 @@ public static class CleanupExecutor
         return removed;
     }
 
-    private static OperationReport EmptyRecycleBin(CancellationToken ct)
+    private static OperationReport EmptyRecycleBin(CancellationToken ct, ICleanupJournal? journal)
     {
         var report = new OperationReport();
         if (ct.IsCancellationRequested) { report.Cancelled = true; return report; }
@@ -178,8 +185,10 @@ public static class CleanupExecutor
         if (countBefore == 0)
         {
             report.Add(ItemResult.Skip("Recycle Bin", "Already empty."));
+            journal?.Outcome(report.Items[0]);
             return report;
         }
+        journal?.Intent(new[] { "Recycle Bin (all drives)" });
         int hr = RecycleBin.Empty();
         var (after, countAfter) = RecycleBin.Query();
         long freed = Math.Max(0, before - after);
@@ -192,6 +201,7 @@ public static class CleanupExecutor
         if (countAfter > 0)
             report.Add(ItemResult.Fail("Recycle Bin (all drives)",
                 $"{countAfter:N0} items could not be deleted (code 0x{hr:X}). They may be in use.", after));
+        foreach (var r in report.Items) journal?.Outcome(r);
         return report;
     }
 }

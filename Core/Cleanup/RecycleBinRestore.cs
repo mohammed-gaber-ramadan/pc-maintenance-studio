@@ -38,13 +38,14 @@ public static class RecycleBinRestore
     }
 
     /// <summary>Restores the most recent recycled copy of <paramref name="originalPath"/>; optionally only one deleted after a time and of a size.</summary>
-    public static RestoreResult Restore(string originalPath, DateTime? deletedAfterUtc = null, long? expectedSize = null)
+    public static RestoreResult Restore(string originalPath, DateTime? deletedAfterUtc = null, long? expectedSize = null, DateTime? deletedBeforeUtc = null)
     {
         if (!PathSafety.TryCanonicalize(originalPath, out var target, out var reason))
             return new RestoreResult(originalPath, RestoreOutcome.Failed, reason);
         var candidates = FindAll(target)
             .Where(e => deletedAfterUtc == null || e.DeletedUtc >= deletedAfterUtc.Value.AddMinutes(-1))
             .Where(e => expectedSize == null || e.Size == expectedSize.Value)
+            .Where(e => deletedBeforeUtc == null || e.DeletedUtc <= deletedBeforeUtc.Value.AddMinutes(1))
             .ToList();
         var entry = candidates.FirstOrDefault();
         if (entry == null)
