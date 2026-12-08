@@ -1,0 +1,3 @@
+b08149f300062ba0b3cbeb3501dece359d2d6eddf3a364055a5ba57535dbffb9  PCMaintenanceStudio.exe
+4c705fe8ee13f59509016bfc3715f7b8c569702b6a30381c5c3d2edfc8e0690b  PCMaintenanceStudio-1.3.0-x64.msi
+a292953f4770bdf7ff32b03a144fc9afe7c398acaa923c18b02fb59ff2ecae28  PCMaintenanceStudio-1.3.0-win-x64-portable.zip

@@ -100,6 +100,26 @@ never downloads cloud (OneDrive) files to measure them.
    Files and folders go to the Recycle Bin. Registry keys are saved to a `.reg` backup first and only
    removed if the backup succeeded.
 
+## Store apps and updates (Installed Apps tabs)
+
+- **Store apps** lists the Microsoft Store and MSIX apps registered for your account (name, publisher,
+  version, install date, source: Microsoft Store/MSIX, part of Windows, or registered by a developer).
+  It is read-only; tick *Show frameworks and resource packages* to see supporting packages too. Use
+  **Open Windows Settings** to uninstall, repair or reset one.
+- **Updates**: choose **Check for updates** to ask WinGet (App Installer, from its `winget` source) which
+  desktop apps have newer versions. Nothing changes until you choose **Update…** on one row and confirm
+  the app, package id, source, publisher, scope, current and new version.
+  - Only updates that match **exactly one** installed app by name and version can run. Others are listed
+    with the reason (several apps match, version differs, version unknown, id shortened by WinGet, no
+    matching desktop app) and stay read-only; untick *Show updates that can't be run from here* to hide them.
+  - **Cancel download** stops an update only while it is downloading (nothing installed yet). Once the
+    installer starts it finishes and you see its real result: *Updated*, *Updated – restart required*,
+    *Update cancelled*, *No update applied*, or *Update not completed* with the reason (in use, no network,
+    source unavailable, blocked by policy, …). After WinGet reports success, the app's registered version is
+    checked; if Windows still shows the old version, the result says it isn't confirmed.
+  - If WinGet isn't installed or its source can't be reached, the tab says so.
+  - Every update is recorded in History.
+
 ## Get things back (History)
 
 History lists every cleanup, uninstall and leftover removal.
@@ -118,4 +138,5 @@ History lists every cleanup, uninstall and leftover removal.
 ## What this version does not do
 
 - No general registry "cleaning" and no forced or bulk uninstalls.
-- No Microsoft Store (MSIX) apps – use Windows Settings for those.
+- Store (MSIX) apps are listed but not uninstalled here – use Windows Settings for those.
+- Updates come only from WinGet's `winget` source; Microsoft Store apps update through the Store.

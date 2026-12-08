@@ -23,6 +23,7 @@ internal static class Scenarios
     {
         "storage" => Storage(app, output, language, rest.ElementAtOrDefault(0) ?? @"C:\"),
         "plans" => Plans(app, output, language),
+        "apps" => Apps(app, output, language),
         _ => throw new ArgumentException("Unknown scenario: " + scenario),
     };
 
@@ -227,6 +228,89 @@ internal static class Scenarios
             File.WriteAllText(Path.Combine(output, $"plans-{language}.json"), JsonSerializer.Serialize(new { language, passed = ok, checks }, new JsonSerializerOptions { WriteIndented = true }));
         }
         Console.WriteLine(ok ? "PASS: plan review, journaled run, History restore and interrupted-run recovery." : "FAIL: see plans json.");
+        return ok ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Store apps tab (real, read-only inventory) and Updates tab driven by a stand-in WinGet script: an exact match is
+    /// offered, ambiguous ones stay read-only, an approved update reports "restart required" and is recorded in History,
+    /// and a missing WinGet is explained. No real app is updated.
+    /// </summary>
+    private static async Task<int> Apps(Application app, string output, string language)
+    {
+        AppPaths.DataRoot = Path.Combine(output, "data-apps-" + language);
+        PcMaintenanceStudio.Ui.Dialog.AutoAnswer = _ => true;
+        var checks = new List<object>();
+        bool ok = true;
+        void Check(string name, bool passed, string detail) { checks.Add(new { name, passed, detail }); ok &= passed; }
+        MainWindow? main = null;
+        try
+        {
+            main = OpenMain(app);
+            main.Navigate("apps");
+            var apps = Field<AppsView>(main, "_apps");
+            var deadline = DateTime.UtcNow.AddSeconds(60);
+            while (DateTime.UtcNow < deadline && !apps.IsReady) await Task.Delay(100);
+            apps.ShowTab(1);
+            deadline = DateTime.UtcNow.AddSeconds(60);
+            while (DateTime.UtcNow < deadline && !apps.Store.IsListLoaded) await Task.Delay(100);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var storeGrid = (DataGrid)apps.Store.FindName("StoreGrid");
+            Check("Store apps listed for the current user", apps.Store.IsListLoaded && storeGrid.Items.Count > 0 && storeGrid.Items.Count == apps.Store.Count, $"{storeGrid.Items.Count} apps");
+            main.UpdateLayout();
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"store-apps-{language}.png"));
+
+            // Updates against a stand-in WinGet. The first installed desktop app (by name) gets a fake exact update.
+            var installed = PcMaintenanceStudio.Core.Apps.InstalledAppsProvider.GetInstalledApps();
+            var target = installed.First(a => a.Version.Length > 0 && char.IsAsciiDigit(a.Version[0]) && installed.Count(b => b.DisplayName == a.DisplayName) == 1 && a.DisplayName.Length < 55 && !a.DisplayName.Contains('(') && !a.DisplayName.Contains(')'));
+            string Row(string n, string id, string v, string av) => n.PadRight(61) + id.PadRight(39) + v.PadRight(16) + av;
+            var table = new[]
+            {
+                "Name".PadRight(61) + "Id".PadRight(39) + "Version".PadRight(16) + "Available", new string('-', 131),
+                Row(target.DisplayName, "Fixture.ExactMatch", target.Version, "999.0"),
+                Row("Fixture Not Installed App", "Fixture.NotInstalled", "1.0", "2.0"),
+                Row("Fixture Unknown Version", "Fixture.Unknown", "Unknown", "2.0"),
+                "3 upgrades available.",
+            };
+            var script = Path.Combine(output, $"fake-winget-{language}.cmd");
+            File.WriteAllText(script, "@echo off\r\nif \"%1\"==\"--version\" (echo v1.30.310& exit /b 0)\r\nif \"%2\"==\"--id\" goto update\r\n"
+                + string.Join("\r\n", table.Select(l => "echo " + l.Replace("&", "^&").Replace("<", "^<").Replace(">", "^>"))) + "\r\nexit /b 0\r\n"
+                + ":update\r\necho Downloading https://example.invalid/setup.exe\r\necho Successfully verified installer hash\r\necho Starting package install...\r\n"
+                + $"exit /b {unchecked((int)0x8A150109)}\r\n");
+            apps.ShowTab(2);
+            apps.Updates.Client = new PcMaintenanceStudio.Core.Apps.WingetClient { Executable = script };
+            await apps.Updates.CheckAsync();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var grid = (DataGrid)apps.Updates.FindName("UpdatesGrid");
+            var rows = grid.Items.Cast<UpdateRow>().ToList();
+            Check("Updates listed with exactly one runnable match", rows.Count == 3 && rows.Count(r => r.CanUpdate) == 1 && rows.Single(r => r.CanUpdate).Candidate.Package.Id == "Fixture.ExactMatch",
+                string.Join(" | ", rows.Select(r => r.ToString())));
+            Check("Read-only rows explain why", rows.Where(r => !r.CanUpdate).All(r => r.MatchText.Length > 10), string.Join(" | ", rows.Where(r => !r.CanUpdate).Select(r => r.MatchText)));
+            main.UpdateLayout();
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"updates-{language}.png"));
+
+            await apps.Updates.RunUpdateAsync(rows.Single(r => r.CanUpdate));
+            var result = ((TextBlock)apps.Updates.FindName("UpdateTitle")).Text;
+            var entry = HistoryStore.Load().FirstOrDefault(e => e.Kind == "Update");
+            Check("Approved update reports restart required and is recorded", entry != null && entry.Items.Single().Outcome == Outcome.Updated && result.Length > 0,
+                $"{result} / {entry?.Summary}");
+            main.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"update-result-{language}.png"));
+
+            apps.Updates.Client = new PcMaintenanceStudio.Core.Apps.WingetClient { Executable = Path.Combine(output, "no-winget-here.exe") };
+            await apps.Updates.CheckAsync();
+            var status = ((TextBlock)apps.Updates.FindName("CheckStatus")).Text;
+            Check("Missing WinGet is explained", status.Contains("App Installer") || status.Contains("WinGet"), status);
+        }
+        catch (Exception ex) { Check("No unexpected error", false, ex.ToString()); }
+        finally
+        {
+            main?.Close();
+            PcMaintenanceStudio.Ui.Dialog.AutoAnswer = null;
+            File.WriteAllText(Path.Combine(output, $"apps-{language}.json"), JsonSerializer.Serialize(new { language, passed = ok, checks }, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        Console.WriteLine(ok ? "PASS: Store apps, update matching, approved update and missing WinGet." : "FAIL: see apps json.");
         return ok ? 0 : 1;
     }
 

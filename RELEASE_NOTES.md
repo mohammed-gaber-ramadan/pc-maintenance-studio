@@ -1,5 +1,14 @@
 # PC Maintenance Studio - Release notes
 
+## 1.3.0 - Application Lifecycle (2026-12-09, unsigned candidate)
+
+- **Installed Apps tabs**: *Desktop apps* (unchanged inventory and guided uninstall), *Store apps* and *Updates*.
+- **Store apps** (read-only): Microsoft Store/MSIX packages registered for the current user, read with Windows' package APIs (FindPackagesByPackageFamily, GetPackagePathByFullName) and each package's manifest, with display name, publisher, version, install date, source (Microsoft Store/MSIX, part of Windows, developer registration) and kind. Frameworks and resource packages are optional; optional add-on packages are left out, as in Windows' own list. Verified to equal Get-AppxPackage on the development PC.
+- **On-demand WinGet update discovery** from the `winget` source, parsed by column position (wide characters handled), with each update matched to exactly one installed desktop app by name and version. Ambiguous matches, unknown versions, shortened ids and packages without a matching desktop app stay read-only with the reason.
+- **Individually approved updates**: one package at a time by exact id and source after a confirmation showing publisher, scope, current and target version. Cancel works while downloading (nothing installed); once the installer starts it is left to finish. Documented WinGet return codes are mapped to outcomes (updated, restart required, restart then retry, cancelled, not applicable, in use, no network, source unavailable, blocked by policy, agreements, failed). Success is confirmed against the app's registered version. Missing WinGet and unreachable sources are explained. Each update is recorded in History (*Updated* outcome).
+- Leftover review keeps its evidence ("Why it matched") and keeps shared or ambiguous items out of the removable list, as before.
+- No real application was updated during testing; updates were exercised with a stand-in WinGet script.
+
 ## 1.2.0 - Maintenance Plans and Recovery (2026-12-08, unsigned candidate)
 
 - **Reviewable cleanup plans**: *Clean selected…* now opens a plan listing every exact item with its size, how it will be removed (Recycle Bin, permanent, or emptying the Recycle Bin) and how to get it back, plus estimates of space freed now vs. moved to the Recycle Bin. Items that changed since the scan, are read-only, system, protected or behind a link are listed with the reason and never touched. Individual items can be unticked. A permanent plan requires ticking an explicit acknowledgement.

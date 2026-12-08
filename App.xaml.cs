@@ -54,7 +54,9 @@ public partial class App : Application
         var window = new MainWindow(screenshot);
         MainWindow = window;
         window.Show();
-        if (Array.IndexOf(args, "--storage-compare") >= 0) window.CompareStorageSnapshots();  // Storage > Growth with the two newest snapshots
+        int appsTab = Array.IndexOf(args, "--apps-tab");                                   // store | updates (updates also checks, read-only)
+        if (appsTab >= 0 && appsTab + 1 < args.Length) window.ShowAppsTab(args[appsTab + 1]);
+        else if (Array.IndexOf(args, "--storage-compare") >= 0) window.CompareStorageSnapshots();  // Storage > Growth with the two newest snapshots
         else if (storageScan != null) window.ScanStorage(System.IO.Path.GetFullPath(storageScan));
         else if (scan) window.NavigateAndScan();
         else if (page != null) window.Navigate(page);

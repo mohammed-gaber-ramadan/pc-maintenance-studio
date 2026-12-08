@@ -105,6 +105,18 @@ public static class HelpContent
               "«التوقف عن الانتظار» يوقف مراقبة برنامج إلغاء التثبيت فقط ولا يغلقه."),
             P("Apps whose uninstall command can't be verified are not started. Use Open Windows Settings for those.",
               "التطبيقات التي لا يمكن التحقق من أمر إلغاء تثبيتها لا يتم تشغيلها. استخدم «فتح إعدادات Windows» لها."),
+            H("Store apps", "تطبيقات المتجر"),
+            P("The Store apps tab lists Microsoft Store and MSIX apps registered for you, with publisher, version and source. It is read-only; use Windows Settings to uninstall or repair them.",
+              "يعرض تبويب «تطبيقات المتجر» تطبيقات Microsoft Store و MSIX المسجلة لك مع الناشر والإصدار والمصدر. وهو للقراءة فقط؛ استخدم إعدادات Windows لإلغاء تثبيتها أو إصلاحها."),
+            H("Updates", "التحديثات"),
+            P("Check for updates asks WinGet (App Installer) which desktop apps have newer versions. Nothing is updated until you choose Update… on one row and confirm. Only updates that match exactly one installed app by name and version can run; the others are shown with the reason and stay read-only.",
+              "يسأل «البحث عن تحديثات» WinGet (مثبت التطبيقات) عن تطبيقات سطح المكتب التي لها إصدارات أحدث. لا يُحدَّث أي شيء حتى تختار «تحديث…» في صف وتؤكد. لا تُشغَّل إلا التحديثات التي تطابق تطبيقًا مثبتًا واحدًا بالاسم والإصدار؛ وتُعرض البقية مع السبب للقراءة فقط."),
+            B("You can cancel while the update downloads; once its installer starts, it finishes on its own and its result is shown.",
+              "يمكنك الإلغاء أثناء تنزيل التحديث؛ بعد بدء المثبت يكمل وحده وتُعرض نتيجته."),
+            B("Results: updated, updated – restart required, cancelled, no update applied, or not completed with the reason. Each update is recorded in History.",
+              "النتائج: تم التحديث، أو تم مع لزوم إعادة التشغيل، أو أُلغي، أو لم يُطبَّق تحديث، أو لم يكتمل مع السبب. يُسجَّل كل تحديث في السجل."),
+            B("If WinGet isn't installed or its source can't be reached, the tab says so; nothing else is affected.",
+              "إذا لم يكن WinGet مثبتًا أو تعذر الوصول إلى مصدره، يوضح التبويب ذلك دون التأثير على أي شيء آخر."),
         }),
         new("leftovers", "", "Leftovers and backups", "البقايا والنسخ الاحتياطية", new[]
         {

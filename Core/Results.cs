@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace PcMaintenanceStudio.Core;
 
-public enum Outcome { Deleted, Recycled, BackedUpAndDeleted, Skipped, Failed, Restored }
+public enum Outcome { Deleted, Recycled, BackedUpAndDeleted, Skipped, Failed, Restored, Updated }
 
 /// <summary>What happened to one file, folder or registry key.</summary>
 public sealed class ItemResult
@@ -27,6 +27,7 @@ public sealed class ItemResult
         Outcome.BackedUpAndDeleted => "Backed up, then removed",
         Outcome.Skipped => "Skipped",
         Outcome.Restored => "Restored",
+        Outcome.Updated => "Updated",
         _ => "Failed",
     });
 
@@ -59,7 +60,7 @@ public sealed class OperationReport
 
     [JsonIgnore] public long BytesFreed => Items.Where(i => i.Outcome is Outcome.Deleted or Outcome.BackedUpAndDeleted).Sum(i => i.Bytes);
     [JsonIgnore] public long BytesRecycled => Items.Where(i => i.Outcome == Outcome.Recycled).Sum(i => i.Bytes);
-    [JsonIgnore] public int Succeeded => Items.Count(i => i.Outcome is Outcome.Deleted or Outcome.Recycled or Outcome.BackedUpAndDeleted or Outcome.Restored);
+    [JsonIgnore] public int Succeeded => Items.Count(i => i.Outcome is Outcome.Deleted or Outcome.Recycled or Outcome.BackedUpAndDeleted or Outcome.Restored or Outcome.Updated);
     [JsonIgnore] public int Skipped => Items.Count(i => i.Outcome == Outcome.Skipped);
     [JsonIgnore] public int Failed => Items.Count(i => i.Outcome == Outcome.Failed);
 

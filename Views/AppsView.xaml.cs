@@ -33,10 +33,22 @@ public partial class AppsView : UserControl
         GridLook.Apply(AppsGrid, LeftoverGrid, ExcludedGrid, RemovalGrid);
     }
 
-    public bool IsReady => _loaded && !_loading;
+    public bool IsReady => _loaded && !_loading && (AppTabs.SelectedIndex != 1 || StorePanel.IsListLoaded) && !UpdatesTab.IsBusy;
 
-    /// <summary>True while an uninstaller, leftover scan or removal is running.</summary>
-    public bool IsBusy => FlowMode.Visibility == Visibility.Visible && !BackButton.IsEnabled;
+    /// <summary>True while an uninstaller, leftover scan, removal or update check/update is running.</summary>
+    public bool IsBusy => (FlowMode.Visibility == Visibility.Visible && !BackButton.IsEnabled) || UpdatesTab.IsBusy;
+
+    private void AppTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != AppTabs) return;
+        if (AppTabs.SelectedIndex == 1 && !StorePanel.IsListLoaded) _ = StorePanel.LoadAsync();
+    }
+
+    /// <summary>Opens one of the lists: 0 desktop apps, 1 Store apps, 2 updates (used by command-line checks).</summary>
+    public void ShowTab(int index) => AppTabs.SelectedIndex = index;
+
+    public StoreAppsPanel Store => StorePanel;
+    public UpdatesPanel Updates => UpdatesTab;
 
     public void EnsureLoaded()
     {

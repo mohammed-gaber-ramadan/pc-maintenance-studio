@@ -119,6 +119,13 @@ public partial class MainWindow : Window
         _cleanup.FocusCategory(categoryId);
     }
 
+    public void ShowAppsTab(string tab)
+    {
+        Navigate("apps");
+        _apps.ShowTab(tab switch { "store" => 1, "updates" => 2, _ => 0 });
+        if (tab == "updates") _ = _apps.Updates.CheckAsync();
+    }
+
     public void CompareStorageSnapshots()
     {
         Navigate("storage");
