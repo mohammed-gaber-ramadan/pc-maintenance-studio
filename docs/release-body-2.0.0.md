@@ -4,7 +4,7 @@ PC Maintenance Studio 2.0.0 adds storage insight, safer cleanups, app updates an
 
 | File | What it is |
 |---|---|
-| `PCMaintenanceStudio-2.0.0-x64.msi` | Installer for your Windows account (no administrator needed); upgrades 1.0.x in place and keeps your settings, history and backups |
+| `PCMaintenanceStudio-2.0.0-x64.msi` | Per-user installer. Designed to upgrade 1.0.x in place and retain settings, history and backups |
 | `PCMaintenanceStudio-2.0.0-win-x64-portable.zip` | Portable edition: extract, then run `PCMaintenanceStudio.exe` |
 | `SHA256SUMS.txt` | Checksums |
 
@@ -26,4 +26,6 @@ d4640d319b8ff2a07d190173d7618cc3882d313ec567e3ff56b37a60815591d9  PCMaintenanceS
 
 ## Checks for this build
 
-178 automated tests passed; installer passed Windows Installer validation; package contents and the MIT license verified in the installer and ZIP; upgrade metadata from 1.0.1 verified; the packaged program passed its recovery self-test; UI checks passed in English and Arabic. Not yet done: clean-machine install/upgrade/removal and code signing. See `docs/RELEASE_CHECKLIST.md` and `docs/ROADMAP_COMPLETION_REPORT.md`.
+All 178 automated tests passed. Windows Installer validation, package and license checks, 1.0.1 upgrade metadata checks, and the packaged recovery self-test passed. UI checks passed in English and Arabic. Task Scheduler registration and removal passed, and the packaged snapshot command ran successfully when started manually. WinGet update checks used a stand-in.
+
+Open checks include a clean-machine install, upgrade and removal cycle, a real WinGet app update, a snapshot triggered at its scheduled time, and a snapshot with networking disconnected. The installer and executable are unsigned. See the [release checklist](https://github.com/mohammed-gaber-ramadan/pc-maintenance-studio/blob/main/docs/RELEASE_CHECKLIST.md) and [roadmap completion report](https://github.com/mohammed-gaber-ramadan/pc-maintenance-studio/blob/main/docs/ROADMAP_COMPLETION_REPORT.md).

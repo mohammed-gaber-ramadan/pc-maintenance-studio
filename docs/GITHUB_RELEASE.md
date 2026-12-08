@@ -1,8 +1,9 @@
 # Publishing to GitHub
 
 `main` tracks `origin/main` (https://github.com/mohammed-gaber-ramadan/pc-maintenance-studio). The published
-`v1.0.1` tag and its downloads must not be changed. The roadmap work is in local commits on `main`
-(see docs/ROADMAP_COMPLETION_REPORT.md); nothing has been pushed and no new tag has been created.
+`v1.0.1` tag and its downloads must not be changed. See the [roadmap completion report](ROADMAP_COMPLETION_REPORT.md)
+for the local verification of the 2.0.0 candidate and [GitHub Releases](https://github.com/mohammed-gaber-ramadan/pc-maintenance-studio/releases)
+for publication status.
 
 Build output (`bin/`, `obj/`, `dist/`), local package caches and check logs are excluded by `.gitignore`;
 installers and ZIPs are attached to a GitHub release instead of being committed.
@@ -14,7 +15,7 @@ git push origin main
 ```
 
 This also starts the Windows workflow in `.github/workflows/windows-ci.yml` (build, tests, packages, package
-verification). Check its result under the repository's *Actions* tab; it has never run before.
+verification). Check its result under the repository's *Actions* tab.
 
 ## 2. Tag and publish the 2.0.0 pre-release
 
@@ -28,13 +29,13 @@ Get-Content dist\candidates\2.0.0\SHA256SUMS.txt
 Then tag the commit the packages were built from and create the release:
 
 ```powershell
-git tag -a v2.0.0 -m "PC Maintenance Studio 2.0.0 (pre-release)"
+git tag -a v2.0.0 b899f3a -m "PC Maintenance Studio 2.0.0 (pre-release)"
 git push origin v2.0.0
 gh release create v2.0.0 `
   dist\candidates\2.0.0\PCMaintenanceStudio-2.0.0-x64.msi `
   dist\candidates\2.0.0\PCMaintenanceStudio-2.0.0-win-x64-portable.zip `
   dist\candidates\2.0.0\SHA256SUMS.txt `
-  --title "PC Maintenance Studio 2.0.0" --notes-file docs\release-body-2.0.0.md --prerelease
+  --title "PC Maintenance Studio 2.0.0" --notes-file docs\release-body-2.0.0.md --verify-tag --prerelease
 ```
 
 Or on the website: *Releases* › *Draft a new release* › tag `v2.0.0` › paste `docs/release-body-2.0.0.md` ›
