@@ -21,6 +21,15 @@ public partial class App : Application
             return;
         }
 
+        if (args.Length >= 2 && args[0] == "--self-test")
+        {
+            // Recovery self-test on disposable fixtures (used on clean test machines): no window, JSON result, exit code.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
+            Shutdown(SelfTest.RunToFile(version, System.IO.Path.GetFullPath(args[1])));
+            return;
+        }
+
         string? screenshot = null, page = null;
         bool scan = false;
         for (int i = 0; i < args.Length; i++)

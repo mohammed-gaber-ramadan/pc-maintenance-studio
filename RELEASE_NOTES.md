@@ -1,4 +1,16 @@
-# PC Maintenance Studio 1.0.1 - Release notes
+# PC Maintenance Studio - Release notes
+
+## 1.0.2 - Repeatable Windows distribution (2026-12-08, unsigned candidate)
+
+- **MIT License** in every package: the portable ZIP, the file the installer puts on disk and the installer's license page. The .NET runtime licenses and notices ship unchanged. (1.0.1 was published under the earlier freeware terms; those downloads are unchanged.)
+- **Upgrade from 1.0.1**: same upgrade identity and per-user scope, new product code and a major upgrade, so installing 1.0.2 replaces 1.0.1 in place. Settings, history and registry backups in `%LOCALAPPDATA%\PC Maintenance Studio` are kept.
+- **Automatic Windows build on GitHub** (`.github/workflows/windows-ci.yml`): build, tests, installer with Windows Installer validation, ZIP, checksums and package verification on every push and pull request; the unsigned packages are attached to each run.
+- **Package checks**: `scripts/verify-packages.ps1` now confirms the MIT text in the ZIP, the installed file and the installer dialog, and unchanged runtime notices; `scripts/verify-upgrade.ps1` checks the upgrade path between two installers without installing anything.
+- **Clean-machine test kit**: `scripts/sandbox/run-in-windows-sandbox.ps1` installs 1.0.1, upgrades to the candidate, checks data is kept, runs the recovery self-test, uninstalls and starts the portable edition in a disposable Windows Sandbox, and writes the results.
+- **Recovery self-test** built into the program (`--self-test result.json`): moves a disposable file to the Recycle Bin and restores it, backs up, removes and restores a disposable registry key, and confirms a scan never follows a junction.
+- Unsigned: no publisher certificate was supplied. Windows SmartScreen may warn; compare files with `SHA256SUMS.txt`.
+
+## 1.0.1
 
 Built 2026-12-07 for Windows 11 x64. Self-contained .NET 10.0.15; no separate .NET installation required.
 

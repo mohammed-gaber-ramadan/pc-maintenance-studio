@@ -8,7 +8,12 @@ $msi = Join-Path $dist "installer\PCMaintenanceStudio-$version-x64.msi"
 $zip = Join-Path $dist "PCMaintenanceStudio-$version-win-x64-portable.zip"
 $work = Join-Path $root "checks-logs\package-$version"
 New-Item -ItemType Directory -Path $work -Force | Out-Null
-if (-not $WixDll) { $WixDll = Join-Path $root '.packages\wixtoolset.sdk\5.0.2\tools\net6.0\wix.dll' }
+if (-not $WixDll) {
+    # The WiX SDK restored for the installer project: local cache first, then the usual NuGet folders.
+    $caches = @((Join-Path $root '.packages'), $env:NUGET_PACKAGES, (Join-Path $env:USERPROFILE '.nuget\packages')) | Where-Object { $_ }
+    $WixDll = $caches | ForEach-Object { Join-Path $_ 'wixtoolset.sdk\5.0.2\tools\net6.0\wix.dll' } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $WixDll) { throw 'WiX 5.0.2 SDK not found; build the installer project first or pass -WixDll.' }
+}
 $decompile = Join-Path $work 'installer.wxs'
 $payload = Join-Path $work 'payload'
 & dotnet $WixDll msi decompile $msi -o $decompile -x $payload -intermediateFolder (Join-Path $work 'temp')
@@ -53,6 +58,15 @@ $stream = [IO.File]::OpenRead((Join-Path $root 'installer\License.rtf'))
 try { $range.Load($stream, [Windows.DataFormats]::Rtf) } finally { $stream.Dispose() }
 $plainLicense = Get-Content -LiteralPath (Join-Path $root 'LICENSE.txt') -Raw
 if (($range.Text -replace '\s+',' ').Trim() -ne ($plainLicense -replace '\s+',' ').Trim()) { throw 'RTF and plain license differ.' }
-$report = [pscustomobject]@{ Version=$version; Files=$checks; ChecksumsMatch=$true; LicenseMatches=$true; InstallerScope=$package.Scope; ExeVersion=$exeVersion; IceValidation='Not performed by this script'; InstallCycle='Not performed by this script' }
+# The license shipped in the portable ZIP and installed by the MSI must be the MIT text from the source tree.
+foreach ($shipped in @((Join-Path $zipExtract 'LICENSE.txt'), (Join-Path $payload 'File\FileLicense'))) {
+    $text = Get-Content -LiteralPath $shipped -Raw
+    if ($text -notlike 'MIT License*' -or $text -ne $plainLicense) { throw "Shipped license is not the MIT text: $shipped" }
+}
+# Runtime notices must ship unchanged.
+foreach ($notice in @('Licenses\DOTNET-LICENSE.txt', 'Licenses\DOTNET-THIRD-PARTY-NOTICES.txt', 'Licenses\WINDOWSDESKTOP-LICENSE.txt')) {
+    if ((Get-FileHash -LiteralPath (Join-Path $zipExtract $notice)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root $notice)).Hash) { throw "Runtime notice changed: $notice" }
+}
+$report = [pscustomobject]@{ Version=$version; Files=$checks; ChecksumsMatch=$true; LicenseMatches=$true; ShippedLicense='MIT (ZIP, installed file and MSI dialog)'; RuntimeNoticesUnchanged=$true; InstallerScope=$package.Scope; ExeVersion=$exeVersion; IceValidation='Not performed by this script'; InstallCycle='Not performed by this script' }
 $report | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $work 'integrity.json')
 $report | ConvertTo-Json -Depth 5 | Write-Host

@@ -1,6 +1,6 @@
 # PC Maintenance Studio
 
-**Version 1.0.1: unsigned release candidate.** Download the installer or portable ZIP from the GitHub *Releases* page
+**Current version: see [the release notes](RELEASE_NOTES.md). Builds are unsigned unless SIGNING-STATUS.txt says otherwise.** Download the installer or portable ZIP from the GitHub *Releases* page
 (or build them yourself, below). See [the release checklist](docs/RELEASE_CHECKLIST.md) for what was verified and what is still open,
 and [the release notes](RELEASE_NOTES.md) for changes. The [user guide](docs/USER_GUIDE.md) explains every screen.
 
@@ -35,7 +35,7 @@ need it (a separate elevated copy of the app revalidates and performs just that 
 
 ```powershell
 dotnet build PcMaintenanceStudio.csproj                 # debug build
-dotnet test  tests\PcMaintenanceStudio.Tests            # automated tests (104, all passing for 1.0.1)
+dotnet test  tests\PcMaintenanceStudio.Tests            # automated tests
 dotnet run   --project PcMaintenanceStudio.csproj        # start the app
 ```
 
@@ -48,6 +48,7 @@ Command-line options (for checks and automation):
 | `--scan` | Opens Disk Cleanup and starts the read-only scan |
 | `--lang en\|ar` | Language for this run only (the saved choice is in Settings) |
 | `--theme System\|Light\|Dark` | Theme for this run only |
+| `--self-test <result.json>` | No window: recovery self-test on disposable fixtures (Recycle Bin restore, registry backup/restore, junction not followed); exit code 0 when all pass |
 | `--elevated-job <job> <result>` | Internal: used by the app itself for the elevated helper |
 
 ## Release package
@@ -56,12 +57,22 @@ Command-line options (for checks and automation):
 powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ```
 
-Produces in `dist\`:
+Produces in `dist\` (`X.Y.Z` is the `<Version>` in `PcMaintenanceStudio.csproj`):
 
-- `PCMaintenanceStudio-1.0.1-win-x64\PCMaintenanceStudio.exe` – self-contained single-file app (no .NET install needed)
-- `installer\PCMaintenanceStudio-1.0.1-x64.msi` – per-user Windows installer (no admin needed), Start menu shortcut, clean removal
-- `PCMaintenanceStudio-1.0.1-win-x64-portable.zip`
-- `SHA256SUMS.txt`, `SIGNING-STATUS.txt` (states plainly whether each file is signed)
+- `PCMaintenanceStudio-X.Y.Z-win-x64\PCMaintenanceStudio.exe` – self-contained single-file app (no .NET install needed)
+- `installer\PCMaintenanceStudio-X.Y.Z-x64.msi` – per-user Windows installer (no admin needed), Start menu shortcut, clean removal, upgrades earlier versions in place
+- `PCMaintenanceStudio-X.Y.Z-win-x64-portable.zip`
+- `SHA256SUMS.txt`, `SIGNING-STATUS.txt` (states plainly whether each file is signed), `VERIFICATION-STATUS.txt`
+
+Checks after packaging:
+
+```powershell
+scripts\verify-packages.ps1                                     # payload identical in MSI/ZIP, checksums, MIT license, runtime notices
+scripts\verify-upgrade.ps1 -OldMsi <previous.msi> -NewMsi <new.msi>   # upgrade metadata, without installing
+scripts\sandbox\run-in-windows-sandbox.ps1                      # install previous → upgrade → self-test → uninstall → portable, in Windows Sandbox
+```
+
+GitHub runs build, tests, packaging and package verification on every push (`.github/workflows/windows-ci.yml`) and attaches the unsigned packages to the run.
 
 ### Signing
 
@@ -101,6 +112,6 @@ Release-script options: `-NoRestore` uses already-restored packages. `-SkipTests
 
 ## License and sharing
 
-The application source on `main` is available under the [MIT License](LICENSE.txt). Builds from `main` include this license and the Microsoft runtime notices in `Licenses/`. The published v1.0.1 packages include the freeware terms they shipped with.
+The application source on `main` is available under the [MIT License](LICENSE.txt). Packages from 1.0.2 on include this license and the Microsoft runtime notices in `Licenses/`. The published v1.0.1 packages include the freeware terms they shipped with.
 
 For this restricted development environment only, `scripts/build-local-candidate.ps1` prepares a local package cache/profile and restores offline. The normal release command remains `scripts/build-release.ps1`; neither script can lift registry or Windows Installer restrictions.
