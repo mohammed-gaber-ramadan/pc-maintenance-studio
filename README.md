@@ -2,7 +2,7 @@
 
 **Current version: see [the release notes](RELEASE_NOTES.md). Builds are unsigned unless SIGNING-STATUS.txt says otherwise.** Download the installer or portable ZIP from the GitHub *Releases* page
 (or build them yourself, below). See [the release checklist](docs/RELEASE_CHECKLIST.md) for what was verified and what is still open,
-and [the release notes](RELEASE_NOTES.md) for changes. The [user guide](docs/USER_GUIDE.md) explains every screen.
+and [the release notes](RELEASE_NOTES.md) for changes. Roadmap status per milestone: [docs/ROADMAP_COMPLETION_REPORT.md](docs/ROADMAP_COMPLETION_REPORT.md). The [user guide](docs/USER_GUIDE.md) explains every screen.
 
 A native Windows 11 x64 desktop app (WPF, .NET 10 LTS) that combines **safe disk cleanup** with a
 **guided uninstaller and leftover review**. Original interface and brand.
