@@ -1,0 +1,20 @@
+﻿{
+    "Version":  "2.0.0",
+    "CheckedUtc":  "2026-12-08 22:25:46Z",
+    "PackageVerification":  "passed",
+    "UpgradeCheckFromPrevious":  "passed",
+    "PackagedSelfTest":  "passed",
+    "PackagedStartCheck":  "passed",
+    "Extra":  [
+                  "storage-en.json",
+                  "storage-ar.json",
+                  "plans-en.json",
+                  "plans-ar.json",
+                  "automation-en.json",
+                  "automation-ar.json",
+                  "apps-en-sanitized.json",
+                  "apps-ar-sanitized.json",
+                  "packaged-scheduled-run.json"
+              ],
+    "CleanMachineCycle":  "not run here (needs Windows Sandbox or a clean VM: scripts\\sandbox\\run-in-windows-sandbox.ps1)"
+}

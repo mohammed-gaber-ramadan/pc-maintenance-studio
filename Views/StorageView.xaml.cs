@@ -242,7 +242,16 @@ public partial class StorageView : UserControl
         });
         StorageScanResult? result = null;
         string? error = null;
-        try { result = await Task.Run(() => StorageScanner.Scan(path, progress, ct), CancellationToken.None); }
+        try
+        {
+            result = await Task.Run(() =>
+            {
+                // Holding the scan lock makes a scheduled snapshot skip instead of running at the same time.
+                var gate = Core.Automation.ScheduledSnapshotRunner.TryLock();
+                try { return StorageScanner.Scan(path, progress, ct); }
+                finally { gate?.ReleaseMutex(); gate?.Dispose(); }
+            }, CancellationToken.None);
+        }
         catch (Exception ex) { error = ex.Message; }
         SetBusy(false);
         if (result == null)
@@ -482,6 +491,42 @@ public partial class StorageView : UserControl
         CompareButton.IsEnabled = DeleteSnapshotButton.IsEnabled = !_busy && _snapshots.Count > 0;
     }
 
+    private GrowthExplanation? _shownComparison;
+
+    /// <summary>Opens the Growth tab on two given snapshots (from a Dashboard alert).</summary>
+    public void CompareIds(string olderId, string newerId)
+    {
+        LoadSnapshots();
+        Tabs.SelectedIndex = 3;
+        var a = _snapshots.FirstOrDefault(s => s.Id == olderId);
+        var b = _snapshots.FirstOrDefault(s => s.Id == newerId);
+        if (a == null || b == null)
+        {
+            MainWindow.Shell?.SetStatus(Loc.T("Those snapshots are no longer kept (older ones are removed after each scheduled run)."));
+            return;
+        }
+        BeforeBox.SelectedItem = a;
+        AfterBox.SelectedItem = b;
+        ShowComparison(SnapshotComparison.Compare(a, b));
+    }
+
+    private void SaveReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_shownComparison == null) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = Loc.T("Save the before-and-after report"), Filter = Loc.T("Web page") + " (*.html)|*.html",
+            FileName = $"storage-report-{_shownComparison.Newer.CreatedUtc.ToLocalTime():yyyy-MM-dd}.html",
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, Core.Automation.BeforeAfterReport.Html(_shownComparison), new System.Text.UTF8Encoding(true));
+            MainWindow.Shell?.SetStatus(Loc.F("Report saved: {0}", dialog.FileName));
+        }
+        catch (Exception ex) { MainWindow.Shell?.SetStatus(Loc.F("The report could not be saved: {0}", ex.Message)); }
+    }
+
     /// <summary>Opens the Growth tab and compares the two newest snapshots of the same location (command-line checks).</summary>
     public void CompareLatest()
     {
@@ -508,6 +553,8 @@ public partial class StorageView : UserControl
 
     public void ShowComparison(GrowthExplanation x)
     {
+        _shownComparison = x;
+        SaveReportButton.IsEnabled = true;
         GrowthPanel.Visibility = Visibility.Visible;
         GrowthTitle.Text = Loc.F("{0} → {1}", x.Older.CreatedUtc.ToLocalTime().ToString("g"), x.Newer.CreatedUtc.ToLocalTime().ToString("g"));
         static string Signed(long v) => (v >= 0 ? "+" : "−") + Format.Bytes(Math.Abs(v));

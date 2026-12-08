@@ -24,6 +24,15 @@ public partial class App : Application
             return;
         }
 
+        if (Array.IndexOf(args, Core.Automation.SnapshotSchedule.Argument) >= 0)
+        {
+            // Scheduled read-only snapshot (started by Windows Task Scheduler): no window; does nothing if turned off.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var run = Core.Automation.ScheduledSnapshotRunner.Run(settings, CancellationToken.None);
+            Shutdown(run.Result is "Failed" ? 1 : 0);
+            return;
+        }
+
         if (args.Length >= 2 && args[0] == "--self-test")
         {
             // Recovery self-test on disposable fixtures (used on clean test machines): no window, JSON result, exit code.

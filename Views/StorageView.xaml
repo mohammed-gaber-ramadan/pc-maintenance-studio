@@ -213,6 +213,8 @@
                         <Button x:Name="CompareButton" Padding="16,6" Margin="0,0,8,8" Style="{DynamicResource AccentButtonStyle}" Click="CompareButton_Click"><AccessText Text="C_ompare" /></Button>
                         <Button x:Name="DeleteSnapshotButton" Content="_Delete snapshot…" Padding="12,6" Margin="0,0,8,8" Click="DeleteSnapshotButton_Click"
                                 ToolTip="Deletes the snapshot chosen under Before" />
+                        <Button x:Name="SaveReportButton" Content="Save _report…" Padding="12,6" Margin="0,0,8,8" IsEnabled="False" Click="SaveReportButton_Click"
+                                ToolTip="Saves this before-and-after comparison as a web page you can keep or share" />
                     </WrapPanel>
                     <TextBlock Grid.Row="1" x:Name="SnapshotsHint" Style="{StaticResource Caption}" Margin="0,0,0,8"
                                Text="Snapshots keep folder sizes only, on this PC. Scan the same drive twice (days apart) to see what grew." />

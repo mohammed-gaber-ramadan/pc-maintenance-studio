@@ -18,7 +18,13 @@ A native Windows 11 x64 desktop app (WPF, .NET 10 LTS) that combines **safe disk
 - **Installed Apps** – machine-wide (64/32-bit) and per-user desktop apps, including per-user Windows
   Installer products. Search, sort, run the app's own registered uninstaller, then optionally review
   leftovers (unselected by default) with registry backups.
-- **History** – every change with how to recover it (Recycle Bin, registry backup restore).
+- **Installed Apps** also has **Store apps** (read-only list of your Microsoft Store/MSIX apps) and
+  **Updates** (on-demand WinGet discovery; one exactly matched update at a time after confirmation).
+- **Disk Cleanup plans** – every cleanup is a reviewable plan (exact items, eligibility, method, recovery,
+  estimates), run once with per-item revalidation and a durable journal; interrupted runs are reported
+  on the next start and never repeated.
+- **History** – every change with how to recover it (restore recycled files in place, registry backup restore).
+- **Scheduled snapshots and alerts** (opt-in), before-and-after HTML reports and a redacted diagnostic export.
 - **Settings** – theme (Windows setting / Light / Dark), language (English / Arabic with right-to-left layout),
   default cleanup method, scan-on-open, data and backup folders, About.
 - **Help** – built-in guide in English and Arabic (F1 from anywhere).
@@ -51,6 +57,8 @@ Command-line options (for checks and automation):
 | `--page dashboard\|storage\|cleanup\|apps\|history\|settings\|help` | Opens on that section |
 | `--scan-storage <drive or folder>` | Opens Storage and starts a read-only scan of that location |
 | `--storage-compare` | Opens Storage › Growth and compares the two newest snapshots of the same location |
+| `--apps-tab store\|updates` | Opens Installed Apps on that tab (`updates` also checks WinGet, read-only) |
+| `--scheduled-snapshot` | No window: the scheduled read-only snapshot (does nothing when scheduling is off) |
 | `--data-dir <folder>` | Keeps settings, history, snapshots and backups in another folder (tests, clean-machine checks) |
 | `--scan` | Opens Disk Cleanup and starts the read-only scan |
 | `--lang en\|ar` | Language for this run only (the saved choice is in Settings) |
@@ -100,13 +108,19 @@ Core/                        UI-free engine (also compiled into the tests)
   PathSafety.cs              canonicalisation, allowed roots, link detection, protected locations
   Cleanup/                   catalog, read-only scanner, executor (revalidate → recycle/delete), Recycle Bin
   Apps/                      installed-app sources, uninstall command validation, runner, leftovers, registry backup
+  Storage/                   read-only storage scanner, snapshots, growth comparison, treemap layout, cleanup links
+  Plans/                     cleanup plans, plan executor, durable operation journal and recovery
+  Automation/                scheduled snapshots (Task Scheduler), alerts, before-and-after report, diagnostics
+  Apps/StorePackages.cs      current user's Store/MSIX packages; Apps/WinGet.cs update discovery and runs
+  SelfTest.cs                --self-test recovery checks on disposable fixtures
   Elevation.cs               elevated helper jobs (re-validated in the elevated process)
   History.cs                 history store (%LOCALAPPDATA%\PC Maintenance Studio\history.json)
 Views/                       Dashboard, Disk Cleanup, Installed Apps, History
 Themes/Styles.xaml           brand + layout styles; Fluent theme (System/Light/Dark chosen in Settings)
 Core/Localization/           English/Arabic text (Loc.cs engine, Loc.Arabic.cs table); scripts\list-strings.ps1 finds untranslated text
 Ui/UiText.cs                 translates XAML text, right-to-left message boxes, smooth grid scrolling
-tests/                       xUnit tests with disposable fixtures and a disposable sample app
+tests/                       xUnit tests with disposable fixtures and a disposable sample app;
+                             PcMaintenanceStudio.UiChecks drives the real window (scenarios: storage, plans, apps, automation)
 installer/                   WiX 5 MSI project
 scripts/                     build-release.ps1, sign.ps1, make-icon.ps1
 docs/                        user guide, release checklist, GitHub release steps, Craft Anything prompt

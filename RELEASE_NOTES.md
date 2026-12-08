@@ -1,5 +1,15 @@
 # PC Maintenance Studio - Release notes
 
+## 2.0.0 - Diagnostics and Automation (2026-12-09, unsigned candidate)
+
+- **Opt-in scheduled snapshots** (Settings; off by default): a per-user Windows Task Scheduler task runs `PCMaintenanceStudio.exe --scheduled-snapshot` daily or weekly. Each run is a read-only scan of the chosen drive, saves a snapshot, applies retention (keep 2–100 per location), compares with the previous complete snapshot and records alerts. It makes no network requests. Turning scheduling off removes the task, and a run started anyway exits without scanning.
+- **Overlap handling**: storage scans (scheduled or on screen) take a shared lock; a scheduled run that finds another scan running is skipped and logged.
+- **Growth alerts**: configurable folder and drive thresholds, shown on the Dashboard with *Show in Storage* and *Dismiss*; the same place is alerted once per suppression window (default 7 days) unless it grows by twice the threshold.
+- **Before-and-after reports**: Storage › Growth › *Save report…* writes a self-contained HTML comparison (HTML-encoded, right-to-left in Arabic).
+- **Diagnostic export with redacted preview**: Settings › *Create diagnostic report…* shows exactly what will be saved, with user name, computer name, profile path, e-mail addresses and account SIDs replaced; saved only where the person chooses, never sent.
+- Scheduled run log (`schedule-log.json`) and alerts (`alerts.json`) stay in the app's data folder.
+- Kept as follow-up experiments, not in this release: app-managed quarantine, a local explanation assistant, and NTFS USN journal acceleration (no benchmark or fallback validation yet).
+
 ## 1.3.0 - Application Lifecycle (2026-12-09, unsigned candidate)
 
 - **Installed Apps tabs**: *Desktop apps* (unchanged inventory and guided uninstall), *Store apps* and *Updates*.

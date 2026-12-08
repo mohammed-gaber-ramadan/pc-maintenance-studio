@@ -87,6 +87,20 @@ Step 'Recovery self-test on disposable fixtures' {
     if ($p.ExitCode -ne 0 -or $failed.Count -gt 0) { throw "Self-test failed: $(($failed | ForEach-Object { $_.Name + ': ' + $_.Detail }) -join '; ')" }
     "$(@($r.Steps).Count) recovery checks passed."
 }
+Step 'Scheduled snapshot runs when on and does nothing when off' {
+    $dd = Join-Path $env:TEMP 'pcms-schedule-data'; $root = Join-Path $env:TEMP 'pcms-schedule-root'
+    New-Item -ItemType Directory -Force -Path $dd, (Join-Path $root 'sub') | Out-Null
+    Set-Content (Join-Path $root 'sub\a.bin') ('x' * 100000)
+    $set = { param($on) Set-Content (Join-Path $dd 'settings.json') ("{ ""ScheduleEnabled"": $on, ""ScheduleRoot"": ""$($root -replace '\\','\\')"" }") -Encoding utf8 }
+    & $set 'true'
+    Start-Process $exe -ArgumentList '--data-dir', "`"$dd`"", '--scheduled-snapshot' -Wait | Out-Null
+    & $set 'false'
+    Start-Process $exe -ArgumentList '--data-dir', "`"$dd`"", '--scheduled-snapshot' -Wait | Out-Null
+    $log = Get-Content (Join-Path $dd 'schedule-log.json') -Raw | ConvertFrom-Json
+    if ($log[1].Result -ne 'Completed' -or $log[0].Result -ne 'SkippedDisabled') { throw "Unexpected results: $($log.Result -join ', ')" }
+    if (@(Get-ChildItem (Join-Path $dd 'Snapshots') -Filter *.json.gz).Count -ne 1) { throw 'Expected exactly one snapshot.' }
+    'On: snapshot saved. Off: nothing scanned.'
+}
 Step 'Uninstall the candidate' { Msi @('/x', $NewMsi) 'uninstall.log' }
 Step 'Uninstall removed program, shortcut and Apps entry, and kept user data' {
     if (Test-Path $exe) { throw 'Program file still present.' }

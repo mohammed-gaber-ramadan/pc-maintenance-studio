@@ -1,0 +1,32 @@
+﻿{
+    "root":  "C:\\",
+    "language":  "en",
+    "passed":  true,
+    "checks":  [
+                   {
+                       "name":  "Preliminary results shown while scanning",
+                       "passed":  true,
+                       "detail":  "busy=True, rows=21, progress=\"Preliminary: 26,130 files in 5,767 folders, 20.8 GB so far · C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26110.5-0\\bs-Latn-BA\""
+                   },
+                   {
+                       "name":  "Cancel stops the scan promptly",
+                       "passed":  true,
+                       "detail":  "stopped after 60 ms"
+                   },
+                   {
+                       "name":  "Partial result kept and marked",
+                       "passed":  true,
+                       "detail":  "cancelled=True, complete=False, files=31787"
+                   },
+                   {
+                       "name":  "No snapshot saved for a partial scan",
+                       "passed":  true,
+                       "detail":  "0 snapshot files"
+                   },
+                   {
+                       "name":  "UI thread stayed responsive (longest pause under 500 ms)",
+                       "passed":  true,
+                       "detail":  "longest pause 277 ms"
+                   }
+               ]
+}

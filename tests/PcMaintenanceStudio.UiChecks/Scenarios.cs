@@ -24,6 +24,7 @@ internal static class Scenarios
         "storage" => Storage(app, output, language, rest.ElementAtOrDefault(0) ?? @"C:\"),
         "plans" => Plans(app, output, language),
         "apps" => Apps(app, output, language),
+        "automation" => Automation(app, output, language),
         _ => throw new ArgumentException("Unknown scenario: " + scenario),
     };
 
@@ -311,6 +312,106 @@ internal static class Scenarios
             File.WriteAllText(Path.Combine(output, $"apps-{language}.json"), JsonSerializer.Serialize(new { language, passed = ok, checks }, new JsonSerializerOptions { WriteIndented = true }));
         }
         Console.WriteLine(ok ? "PASS: Store apps, update matching, approved update and missing WinGet." : "FAIL: see apps json.");
+        return ok ? 0 : 1;
+    }
+
+    private sealed class StandInScheduler : PcMaintenanceStudio.Core.Automation.ITaskScheduler
+    {
+        public HashSet<string> Tasks { get; } = new();
+        public List<string> Commands { get; } = new();
+        public bool Exists(string taskName) => Tasks.Contains(taskName);
+        public (bool Ok, string Message) Create(string taskName, string command, string frequency, string time) { Tasks.Add(taskName); Commands.Add(command); return (true, ""); }
+        public (bool Ok, string Message) Delete(string taskName) { Tasks.Remove(taskName); return (true, ""); }
+    }
+
+    /// <summary>Settings schedule on/off (stand-in scheduler), snapshots of a fixture, a Dashboard alert, and the diagnostic preview.</summary>
+    private static async Task<int> Automation(Application app, string output, string language)
+    {
+        AppPaths.DataRoot = Path.Combine(output, "data-auto-" + language);
+        PcMaintenanceStudio.Ui.Dialog.AutoAnswer = _ => true;
+        var checks = new List<object>();
+        bool ok = true;
+        void Check(string name, bool passed, string detail) { checks.Add(new { name, passed, detail }); ok &= passed; }
+        var fixture = Path.Combine(output, "auto-fixture-" + language);
+        Directory.CreateDirectory(Path.Combine(fixture, "Videos"));
+        File.WriteAllBytes(Path.Combine(fixture, "Videos", "a.bin"), new byte[1024 * 1024]);
+        MainWindow? main = null;
+        try
+        {
+            AppSettings.Load();
+            Check("Scheduling is off by default", !AppSettings.Current.ScheduleEnabled, "");
+            AppSettings.Current.ScheduleRoot = fixture;
+            AppSettings.Current.AlertFolderGrowthMB = 1;
+            main = OpenMain(app);
+            main.Navigate("settings");
+            var settings = Field<SettingsView>(main, "_settings");
+            var scheduler = new StandInScheduler();
+            settings.Scheduler = scheduler;
+            settings.Load();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var on = (CheckBox)settings.FindName("ScheduleOn");
+            on.IsChecked = true;
+            Check("Turning it on creates the per-user task", AppSettings.Current.ScheduleEnabled && scheduler.Tasks.Contains(PcMaintenanceStudio.Core.Automation.SnapshotSchedule.TaskName)
+                && scheduler.Commands.Single().EndsWith("--scheduled-snapshot"), string.Join(" | ", scheduler.Commands));
+
+            var runNow = (Button)settings.FindName("RunNowButton");
+            async Task RunNow()
+            {
+                runNow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var until = DateTime.UtcNow.AddSeconds(30);
+                await Task.Delay(200);
+                while (DateTime.UtcNow < until && !runNow.IsEnabled) await Task.Delay(100);
+            }
+            await RunNow();
+            File.WriteAllBytes(Path.Combine(fixture, "Videos", "b.bin"), new byte[3 * 1024 * 1024]);
+            await RunNow();
+            var log = PcMaintenanceStudio.Core.Automation.ScheduledSnapshotRunner.Log();
+            Check("Two snapshots taken from Settings", log.Count(l => l.Result == "Completed") == 2, string.Join(" | ", log.Select(l => l.Result)));
+            var alerts = PcMaintenanceStudio.Core.Automation.AlertStore.Active();
+            Check("Growth produced an alert", alerts.Count == 1 && alerts[0].Path.EndsWith("Videos"), string.Join(" | ", alerts.Select(a => a.Path)));
+            main.UpdateLayout();
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"settings-schedule-{language}.png"));
+
+            main.Navigate("dashboard");
+            var dash = Field<DashboardView>(main, "_dashboard");
+            dash.Refresh();
+            var until2 = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < until2 && ((Border)dash.FindName("AlertsCard")).Visibility != Visibility.Visible) await Task.Delay(100);
+            await Task.Delay(500);
+            Check("Dashboard shows the alert", ((Border)dash.FindName("AlertsCard")).Visibility == Visibility.Visible, "");
+            main.UpdateLayout();
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"dashboard-alert-{language}.png"));
+            main.ShowStorageComparison(alerts[0].OlderSnapshotId, alerts[0].NewerSnapshotId);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var storage = Field<StorageView>(main, "_storage");
+            Check("The alert opens its before-and-after comparison", ((StackPanel)storage.FindName("GrowthPanel")).Visibility == Visibility.Visible
+                && ((Button)storage.FindName("SaveReportButton")).IsEnabled, "");
+            main.UpdateLayout();
+            Capture((FrameworkElement)main.FindName("Root"), Path.Combine(output, $"alert-comparison-{language}.png"));
+
+            main.Navigate("settings");
+            on.IsChecked = false;
+            Check("Turning it off removes the task, and a scheduled start then does nothing", !scheduler.Tasks.Any()
+                && PcMaintenanceStudio.Core.Automation.ScheduledSnapshotRunner.Run(AppSettings.Current, CancellationToken.None).Result == "SkippedDisabled", "");
+
+            var diag = new DiagnosticWindow { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = -16000 };
+            diag.Show();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var text = diag.ReportText;
+            Check("Diagnostic preview is redacted", text.Length > 200 && !text.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase)
+                && !text.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase) && text.Contains("<user>"), $"{text.Length} characters");
+            diag.UpdateLayout();
+            Capture(diag, Path.Combine(output, $"diagnostic-{language}.png"));
+            diag.Close();
+        }
+        catch (Exception ex) { Check("No unexpected error", false, ex.ToString()); }
+        finally
+        {
+            main?.Close();
+            PcMaintenanceStudio.Ui.Dialog.AutoAnswer = null;
+            File.WriteAllText(Path.Combine(output, $"automation-{language}.json"), JsonSerializer.Serialize(new { language, passed = ok, checks }, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        Console.WriteLine(ok ? "PASS: schedule on/off, scheduled snapshots, alert, comparison and redacted diagnostics." : "FAIL: see automation json.");
         return ok ? 0 : 1;
     }
 

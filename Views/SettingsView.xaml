@@ -76,6 +76,62 @@
                 </Grid>
             </Border>
 
+            <!-- Scheduled snapshots and alerts -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE823;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Scheduled snapshots and alerts" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                                   Text="Off unless you turn it on. Windows Task Scheduler runs a read-only storage scan for your account, saves a snapshot (folder sizes only) on this PC, and alerts you on the Dashboard when something grew a lot. It never removes files and needs no internet." />
+                        <CheckBox HorizontalAlignment="Left" x:Name="ScheduleOn" Content="Take scheduled snapshots" Checked="ScheduleOn_Changed" Unchecked="ScheduleOn_Changed" />
+                        <WrapPanel x:Name="ScheduleOptions" Margin="0,10,0,0">
+                            <TextBlock Text="Location:" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="ScheduleRootBox" MinWidth="110" Margin="0,0,16,6" SelectionChanged="ScheduleOption_Changed" AutomationProperties.Name="Location to snapshot" />
+                            <ComboBox x:Name="ScheduleFrequencyBox" MinWidth="120" Margin="0,0,8,6" SelectionChanged="ScheduleOption_Changed" AutomationProperties.Name="How often" />
+                            <TextBlock Text="at" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBox x:Name="ScheduleTimeBox" Width="70" Margin="0,0,16,6" LostFocus="ScheduleTime_LostFocus" AutomationProperties.Name="Time of day (HH:mm)" />
+                            <TextBlock Text="Keep:" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="KeepBox" MinWidth="130" Margin="0,0,0,6" SelectionChanged="ScheduleOption_Changed" AutomationProperties.Name="Snapshots to keep per location" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,4,0,0">
+                            <TextBlock Text="Alert when a folder grows by" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="FolderAlertBox" MinWidth="110" Margin="0,0,16,6" SelectionChanged="ScheduleOption_Changed" AutomationProperties.Name="Folder growth alert" />
+                            <TextBlock Text="or the drive's used space by" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="DriveAlertBox" MinWidth="110" Margin="0,0,0,6" SelectionChanged="ScheduleOption_Changed" AutomationProperties.Name="Drive growth alert" />
+                        </WrapPanel>
+                        <TextBlock x:Name="ScheduleStatus" Style="{StaticResource Caption}" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite" />
+                        <WrapPanel>
+                            <Button x:Name="RunNowButton" Content="Take a snapshot _now" Padding="14,6" Margin="0,0,8,6" Click="RunNowButton_Click" />
+                            <Button x:Name="ApplyRetentionButton" Content="Delete _old snapshots now" Padding="14,6" Margin="0,0,8,6" Click="ApplyRetentionButton_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Diagnostics -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Diagnostic report" Style="{StaticResource SectionTitle}" Margin="0,0,0,2" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                                   Text="For support: versions, settings, recent activity counts and the error log, with your name, computer name, e-mail addresses and profile folder replaced. You read it before saving; nothing is sent anywhere." />
+                        <Button Content="Create diagnostic _report…" Padding="14,6" HorizontalAlignment="Left" Click="Diagnostics_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- Data -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <Grid>

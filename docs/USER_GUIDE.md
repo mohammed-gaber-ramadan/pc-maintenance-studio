@@ -47,6 +47,24 @@ never downloads cloud (OneDrive) files to measure them.
    folders explain, what is not accounted for and why, and the folders that grew most. A folder that
    grew only because of one subfolder is not listed twice; the subfolder is.
 
+### Scheduled snapshots, alerts and reports (Settings)
+
+- **Scheduled snapshots and alerts** is off until you tick *Take scheduled snapshots*. Then Windows Task
+  Scheduler runs a read-only storage scan of the chosen drive for your account every day or every Sunday
+  at the time you set (no administrator rights, no internet). Each run saves a snapshot, keeps the newest
+  *Keep* snapshots per location, compares with the previous one and adds an alert to the Dashboard when a
+  folder or the drive grew by more than the amounts you chose. The same alert isn't repeated within a week
+  unless it grows by at least twice the amount. A run is skipped if another storage scan is already running.
+- **Take a snapshot now** runs the same thing immediately; **Delete old snapshots now** applies *Keep*.
+- Untick *Take scheduled snapshots* to remove the Windows task. If a scheduled start still happens, it sees
+  the setting is off and does nothing.
+- Dashboard alerts offer **Show in Storage** (opens that before-and-after comparison) and **Dismiss**.
+- On Storage › Growth, **Save report…** saves the comparison as a web page.
+- **Create diagnostic report…** shows a text report for support (versions, settings, activity counts,
+  scheduled runs, snapshots, error log) with your user name, computer name, e-mail addresses, account ID and
+  profile folder replaced. Read it, then **Save…** if you want; nothing is sent anywhere.
+- If you move the portable edition, turn the schedule off and on again so the task points to the new place.
+
 ## Free up space (Disk Cleanup)
 
 1. Choose **Scan**. Nothing is changed by scanning. You can **Cancel** at any time.

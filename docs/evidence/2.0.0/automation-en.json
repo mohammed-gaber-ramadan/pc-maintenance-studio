@@ -1,0 +1,46 @@
+{
+  "language": "en",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Scheduling is off by default",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Turning it on creates the per-user task",
+      "passed": true,
+      "detail": "\u0022D:\\Craft Anything Projects\\PC Maintenance Studio\\app\\tests\\PcMaintenanceStudio.UiChecks\\bin\\Debug\\net10.0-windows\\PcMaintenanceStudio.UiChecks.exe\u0022 --scheduled-snapshot"
+    },
+    {
+      "name": "Two snapshots taken from Settings",
+      "passed": true,
+      "detail": "Completed | Completed"
+    },
+    {
+      "name": "Growth produced an alert",
+      "passed": true,
+      "detail": "D:\\Craft Anything Projects\\PC Maintenance Studio\\app\\checks-logs\\ui-final-2.0.0\\auto-fixture-en\\Videos"
+    },
+    {
+      "name": "Dashboard shows the alert",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "The alert opens its before-and-after comparison",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Turning it off removes the task, and a scheduled start then does nothing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Diagnostic preview is redacted",
+      "passed": true,
+      "detail": "1478 characters"
+    }
+  ]
+}

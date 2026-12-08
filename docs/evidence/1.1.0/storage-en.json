@@ -1,32 +1,32 @@
-{
-  "root": "C:\\",
-  "language": "en",
-  "passed": true,
-  "checks": [
-    {
-      "name": "Preliminary results shown while scanning",
-      "passed": true,
-      "detail": "busy=True, rows=22, progress=\u0022Preliminary: 160,388 files in 26,597 folders, 109.4 GB so far \u00B7 C:\\Windows\\System32\\DriverStore\\FileRepository\\mdmgl005.inf_amd64_3f8368850904e587\u0022"
-    },
-    {
-      "name": "Cancel stops the scan promptly",
-      "passed": true,
-      "detail": "stopped after 62 ms"
-    },
-    {
-      "name": "Partial result kept and marked",
-      "passed": true,
-      "detail": "cancelled=True, complete=False, files=168553"
-    },
-    {
-      "name": "No snapshot saved for a partial scan",
-      "passed": true,
-      "detail": "0 snapshot files"
-    },
-    {
-      "name": "UI thread stayed responsive (longest pause under 500 ms)",
-      "passed": true,
-      "detail": "longest pause 263 ms"
-    }
-  ]
+﻿{
+    "root":  "C:\\",
+    "language":  "en",
+    "passed":  true,
+    "checks":  [
+                   {
+                       "name":  "Preliminary results shown while scanning",
+                       "passed":  true,
+                       "detail":  "busy=True, rows=22, progress=\"Preliminary: 160,388 files in 26,597 folders, 109.4 GB so far · C:\\Windows\\System32\\DriverStore\\FileRepository\\mdmgl005.inf_amd64_3f8368850904e587\""
+                   },
+                   {
+                       "name":  "Cancel stops the scan promptly",
+                       "passed":  true,
+                       "detail":  "stopped after 62 ms"
+                   },
+                   {
+                       "name":  "Partial result kept and marked",
+                       "passed":  true,
+                       "detail":  "cancelled=True, complete=False, files=168553"
+                   },
+                   {
+                       "name":  "No snapshot saved for a partial scan",
+                       "passed":  true,
+                       "detail":  "0 snapshot files"
+                   },
+                   {
+                       "name":  "UI thread stayed responsive (longest pause under 500 ms)",
+                       "passed":  true,
+                       "detail":  "longest pause 263 ms"
+                   }
+               ]
 }

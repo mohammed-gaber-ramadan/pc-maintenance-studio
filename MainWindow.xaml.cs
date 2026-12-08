@@ -126,6 +126,12 @@ public partial class MainWindow : Window
         if (tab == "updates") _ = _apps.Updates.CheckAsync();
     }
 
+    public void ShowStorageComparison(string olderId, string newerId)
+    {
+        Navigate("storage");
+        _storage.CompareIds(olderId, newerId);
+    }
+
     public void CompareStorageSnapshots()
     {
         Navigate("storage");
