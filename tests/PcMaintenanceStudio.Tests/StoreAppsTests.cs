@@ -42,24 +42,28 @@ public class StoreAppsTests
         Assert.Equal("", StorePackagesProvider.Resolve("@{Nope_1.0.0.0_x64__0000000000000?ms-resource://Nope/resources/X}", "Nope_1.0.0.0_x64__0000000000000", "Nope"));
     }
 
-    /// <summary>The inventory equals what Windows' own Get-AppxPackage reports for the current user (apps, not frameworks or resources).</summary>
-    [Fact]
-    public void Inventory_matches_windows_for_the_current_user()
+    [Theory]
+    [InlineData(false, "Main")]
+    [InlineData(true, "Main,Framework,Resource")]
+    public void Inventory_matches_windows_for_the_current_user(bool includeFrameworksAndResources, string packageTypes)
     {
-        var mine = StorePackagesProvider.GetPackages().Select(p => p.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var inventory = StorePackagesProvider.GetPackages(includeFrameworksAndResources);
+        var mine = inventory.Select(p => p.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"))
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
         };
         foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-Command",
-                     "Get-AppxPackage | Where-Object { -not $_.IsFramework -and -not $_.IsResourcePackage -and -not $_.IsBundle } | ForEach-Object { $_.PackageFullName }" })
+                     $"$ErrorActionPreference = 'Stop'; Get-AppxPackage -PackageTypeFilter {packageTypes} | Where-Object {{ -not $_.IsBundle }} | ForEach-Object {{ $_.PackageFullName }}" })
             psi.ArgumentList.Add(a);
         using var p = Process.Start(psi)!;
         var windows = p.StandardOutput.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
         p.WaitForExit();
+        Assert.Equal(0, p.ExitCode);
         Assert.NotEmpty(windows);
+        Assert.Equal(inventory.Count, mine.Count);
         Assert.Empty(windows.Except(mine));
         Assert.Empty(mine.Except(windows));
-        Assert.All(StorePackagesProvider.GetPackages(), a => Assert.False(string.IsNullOrWhiteSpace(a.DisplayName)));
+        Assert.All(inventory, a => Assert.False(string.IsNullOrWhiteSpace(a.DisplayName)));
     }
 }

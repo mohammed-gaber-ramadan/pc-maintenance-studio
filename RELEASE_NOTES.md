@@ -1,5 +1,11 @@
 # PC Maintenance Studio - Release notes
 
+## 2.0.1 - Store app inventory fix (unsigned pre-release)
+
+- Installed Apps now queries Windows Package Manager for the current user's Store and MSIX registrations. This includes registered apps that were missing from the registry index used in 2.0.0.
+- The inventory remains read-only and supports showing framework and resource packages on request.
+- The README now links to the development governance guide, which covers code review, testing, and release approval.
+
 ## 2.0.0 - Diagnostics and Automation (2026-12-09, unsigned candidate)
 
 - **Opt-in scheduled snapshots** (Settings; off by default): a per-user Windows Task Scheduler task runs `PCMaintenanceStudio.exe --scheduled-snapshot` daily or weekly. Each run is a read-only scan of the chosen drive, saves a snapshot, applies retention (keep 2–100 per location), compares with the previous complete snapshot and records alerts. It makes no network requests. Turning scheduling off removes the task, and a run started anyway exits without scanning.
