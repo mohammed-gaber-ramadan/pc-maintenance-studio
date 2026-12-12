@@ -10,6 +10,20 @@ See the [release notes](RELEASE_NOTES.md), [release checklist](docs/RELEASE_CHEC
 A native Windows 11 x64 desktop app (WPF, .NET 10 LTS) that combines **safe disk cleanup** with a
 **guided uninstaller and leftover review**. Original interface and brand.
 
+## Screenshots
+
+**Dashboard**
+
+![Dashboard showing disk space, installed apps, and cleanup actions](docs/screenshots/dashboard.png)
+
+**Storage explorer**
+
+![Storage explorer before a scan](docs/screenshots/storage.png)
+
+**Settings**
+
+![Settings for appearance, language, and cleanup](docs/screenshots/settings.png)
+
 - **Dashboard** – system drive space, installed-app count, Recycle Bin size, recent activity.
 - **Storage** – read-only drive/folder explorer: treemap, largest files and folders with filters,
   size on disk vs. file size (hard links once, sparse/compressed measured, cloud files never downloaded,
