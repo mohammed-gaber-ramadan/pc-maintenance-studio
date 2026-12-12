@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.Win32;
 
@@ -36,80 +38,88 @@ public sealed class StoreApp
 }
 
 /// <summary>
-/// Lists the current user's Store/MSIX packages without changing anything: package full names known to this
-/// account (from AppModel\Repository), confirmed per family with FindPackagesByPackageFamily (current user only),
-/// then each package's AppxManifest.xml for its name, publisher and version.
+/// Lists the current user's Store/MSIX registrations through Windows Package Manager.
+/// Registry and manifest values supplement display metadata when available.
 /// </summary>
 public static class StorePackagesProvider
 {
     private const string RepositoryKey = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
 
-    private const uint PACKAGE_FILTER_HEAD = 0x00000010, PACKAGE_FILTER_DIRECT = 0x00000020, PACKAGE_FILTER_RESOURCE = 0x00000040,
-        PACKAGE_FILTER_BUNDLE = 0x00000080;
-    private const uint PACKAGE_PROPERTY_FRAMEWORK = 0x1, PACKAGE_PROPERTY_RESOURCE = 0x2, PACKAGE_PROPERTY_BUNDLE = 0x4,
-        PACKAGE_PROPERTY_DEVELOPMENT_MODE = 0x10000;
     private const int ERROR_INSUFFICIENT_BUFFER = 122;
 
     public static List<StoreApp> GetPackages(bool includeFrameworksAndResources = false)
     {
-        var families = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var repoNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // full name → DisplayName value
-        using (var k = Registry.CurrentUser.OpenSubKey(RepositoryKey))
-        {
-            if (k == null) return new();
-            foreach (var full in k.GetSubKeyNames())
-            {
-                var fam = FamilyFromFullName(full);
-                if (fam != null) families.Add(fam);
-                try { using var p = k.OpenSubKey(full); repoNames[full] = p?.GetValue("DisplayName") as string ?? ""; } catch { }
-            }
-        }
-
+        var types = includeFrameworksAndResources ? "Main,Framework,Resource" : "Main";
         var result = new List<StoreApp>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var family in families)
+        foreach (var package in EnumeratePackages(types))
         {
-            foreach (var (full, props) in PackagesForCurrentUser(family))
-            {
-                if ((props & PACKAGE_PROPERTY_BUNDLE) != 0 || !seen.Add(full)) continue;
-                bool framework = (props & PACKAGE_PROPERTY_FRAMEWORK) != 0, resource = (props & PACKAGE_PROPERTY_RESOURCE) != 0;
-                if (!includeFrameworksAndResources && (framework || resource)) continue;
-                var app = Read(full, family, framework, resource, (props & PACKAGE_PROPERTY_DEVELOPMENT_MODE) != 0, repoNames.GetValueOrDefault(full, ""));
-                if (app != null) result.Add(app);
-            }
+            if (!seen.Add(package.FullName)) continue;
+            result.Add(Read(package.FullName, package.FamilyName, package.IsFramework, package.IsResourcePackage,
+                package.IsDevelopmentMode, ReadRegistryDisplayName(package.FullName)));
         }
         return result.OrderBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    /// <summary>Package full names in a family that are registered for the current user, with their properties.</summary>
-    public static List<(string FullName, uint Properties)> PackagesForCurrentUser(string family)
+    private sealed record PackageRegistration(string FullName, string FamilyName, bool IsFramework,
+        bool IsResourcePackage, bool IsDevelopmentMode);
+
+    private static PackageRegistration[] EnumeratePackages(string types)
     {
-        var list = new List<(string, uint)>();
-        // Main, framework and resource packages, as Windows lists them by default; optional add-on packages (DLC) are left out.
-        uint filter = PACKAGE_FILTER_HEAD | PACKAGE_FILTER_DIRECT | PACKAGE_FILTER_RESOURCE | PACKAGE_FILTER_BUNDLE;
-        uint count = 0, bufferLength = 0;
-        int rc = FindPackagesByPackageFamily(family, filter, ref count, null, ref bufferLength, IntPtr.Zero, null);
-        if (rc != ERROR_INSUFFICIENT_BUFFER || count == 0) return list;
-        var names = new IntPtr[count];
-        var buffer = new char[bufferLength];
-        var props = new uint[count];
-        var handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
-        try
+        // Windows PowerShell can call the OS projection without bundling the Windows SDK projection.
+        string query = $$"""
+            $ErrorActionPreference = 'Stop'
+            [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+            $manager = [Windows.Management.Deployment.PackageManager, Windows.Management.Deployment, ContentType=WindowsRuntime]::new()
+            $types = [Windows.Management.Deployment.PackageTypes, Windows.Management.Deployment, ContentType=WindowsRuntime]'{{types}}'
+            $packages = @($manager.FindPackagesForUserWithPackageTypes('', $types) | Where-Object { -not $_.IsBundle } | ForEach-Object {
+                [pscustomobject]@{
+                    FullName = $_.Id.FullName
+                    FamilyName = $_.Id.FamilyName
+                    IsFramework = $_.IsFramework
+                    IsResourcePackage = $_.IsResourcePackage
+                    IsDevelopmentMode = $_.IsDevelopmentMode
+                }
+            })
+            ConvertTo-Json -InputObject $packages -Compress
+            """;
+        var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"))
         {
-            rc = FindPackagesByPackageFamily(family, filter, ref count, names, ref bufferLength, handle.AddrOfPinnedObject(), props);
-            if (rc != 0) return list;
-            for (int i = 0; i < count; i++) list.Add((Marshal.PtrToStringUni(names[i]) ?? "", props[i]));
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var argument in new[] { "-NoProfile", "-NonInteractive", "-Command", query })
+            start.ArgumentList.Add(argument);
+
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Windows PowerShell did not start.");
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(30_000))
+        {
+            try { process.Kill(); }
+            catch (InvalidOperationException) when (process.HasExited) { }
+            throw new TimeoutException("Windows Package Manager inventory timed out.");
         }
-        finally { handle.Free(); }
-        return list;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException(error.GetAwaiter().GetResult().Trim());
+        return JsonSerializer.Deserialize<PackageRegistration[]>(output.GetAwaiter().GetResult())
+            ?? throw new InvalidDataException("Windows Package Manager did not return an inventory.");
     }
 
-    public static string? FamilyFromFullName(string fullName)
+    private static string ReadRegistryDisplayName(string fullName)
     {
-        uint len = 0;
-        if (PackageFamilyNameFromFullName(fullName, ref len, null) != ERROR_INSUFFICIENT_BUFFER || len == 0) return null;
-        var sb = new StringBuilder((int)len);
-        return PackageFamilyNameFromFullName(fullName, ref len, sb) == 0 ? sb.ToString() : null;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey($@"{RepositoryKey}\{fullName}");
+            return key?.GetValue("DisplayName") as string ?? "";
+        }
+        catch (UnauthorizedAccessException) { return ""; }
+        catch (System.Security.SecurityException) { return ""; }
+        catch (IOException) { return ""; }
     }
 
     public static string? PathOf(string fullName)
@@ -120,7 +130,7 @@ public static class StorePackagesProvider
         return GetPackagePathByFullName(fullName, ref len, sb) == 0 ? sb.ToString() : null;
     }
 
-    private static StoreApp? Read(string full, string family, bool framework, bool resource, bool dev, string repoDisplayName)
+    private static StoreApp Read(string full, string family, bool framework, bool resource, bool dev, string repoDisplayName)
     {
         var path = PathOf(full) ?? "";
         var manifest = ManifestInfo.TryRead(Path.Combine(path, "AppxManifest.xml"));
@@ -179,13 +189,6 @@ public static class StorePackagesProvider
             catch { return null; }
         }
     }
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern int FindPackagesByPackageFamily(string packageFamilyName, uint packageFilters, ref uint count,
-        [Out] IntPtr[]? packageFullNames, ref uint bufferLength, IntPtr buffer, [Out] uint[]? packageProperties);
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern int PackageFamilyNameFromFullName(string packageFullName, ref uint packageFamilyNameLength, StringBuilder? packageFamilyName);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetPackagePathByFullName(string packageFullName, ref uint pathLength, StringBuilder? path);

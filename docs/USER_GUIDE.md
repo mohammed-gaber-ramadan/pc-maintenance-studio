@@ -120,7 +120,7 @@ never downloads cloud (OneDrive) files to measure them.
 
 ## Store apps and updates (Installed Apps tabs)
 
-- **Store apps** lists the Microsoft Store and MSIX apps registered for your account (name, publisher,
+- **Store apps** queries Windows for the Microsoft Store and MSIX apps registered for your account (name, publisher,
   version, install date, source: Microsoft Store/MSIX, part of Windows, or registered by a developer).
   It is read-only; tick *Show frameworks and resource packages* to see supporting packages too. Use
   **Open Windows Settings** to uninstall, repair or reset one.
